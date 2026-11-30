@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACTERIA LEARNING — Mengenal Bakteri dan Teknik Pewarnaan Gram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy: #0F2537;
+      --navy-dark: #091724;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --teal-soft: #F0FDFA;
+      --white: #FFFFFF;
+      --purple: #7E22CE;
+      --pink: #E11D48;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1E293B;
+      background-color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Transisi perpindahan halaman */
+    .page-view {
+      animation: pageFadeIn 0.24s ease-out;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Status warna sel bakteri */
+    .bacteria-cells {
+      transition: fill 0.45s ease, stroke 0.45s ease, opacity 0.45s ease, filter 0.45s ease;
+    }
+
+    .cell-hidden {
+      fill: transparent;
+      stroke: transparent;
+      opacity: 0;
+    }
+
+    .cell-uncolored {
+      fill: #E2E8F0;
+      stroke: #64748B;
+      stroke-width: 1.5;
+      opacity: 0.92;
+    }
+
+    .cell-purple {
+      fill: #7E22CE;
+      stroke: #4C1D95;
+      stroke-width: 1.7;
+      opacity: 1;
+      filter: drop-shadow(0 0 3px rgba(126, 34, 206, 0.35));
+    }
+
+    .cell-decolorized {
+      fill: #FFFFFF;
+      stroke: #94A3B8;
+      stroke-width: 1.4;
+      stroke-dasharray: 3 2;
+      opacity: 0.55;
+    }
+
+    .cell-pink {
+      fill: #F43F5E;
+      stroke: #9F1239;
+      stroke-width: 1.7;
+      opacity: 1;
+      filter: drop-shadow(0 0 3px rgba(225, 29, 72, 0.32));
+    }
+
+    /* Animasi tetesan cairan dan aliran air bilasan */
+    @keyframes dropPulse {
+      0% { opacity: 0; transform: scale(0.35); }
+      45% { opacity: 0.72; transform: scale(1); }
+      100% { opacity: 0.24; transform: scale(1); }
+    }
+
+    .anim-drop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dropPulse 0.9s ease-out forwards;
+    }
+
+    @keyframes rinseSweep {
+      0% { opacity: 0; transform: translateX(-22px); }
+      50% { opacity: 0.65; transform: translateX(0px); }
+      100% { opacity: 0; transform: translateX(22px); }
+    }
+
+    .anim-rinse {
+      animation: rinseSweep 0.9s ease-in-out forwards;
+    }
+
+    @keyframes flameWave {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.08) scaleX(0.95); }
+    }
+
+    .flame-anim {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: flameWave 0.65s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(13, 148, 136, 0); }
+    }
+
+    .pulse-active {
+      animation: softPulse 1.6s infinite;
+    }
+
+    .lab-touch-area {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-teal-100 selection:text-[#0F2537]">
+  <!-- ==================== HEADER & NAVIGASI GANTI HALAMAN ==================== -->
+  <header class="sticky top-0 z-50 bg-[#0F2537] text-white border-b border-white/10 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[68px] flex items-center justify-between gap-4">
+      <button
+        type="button"
+        data-page="beranda"
+        class="page-trigger flex items-center gap-3 text-left group focus:outline-none"
+      >
+        <span class="w-10 h-10 rounded-xl bg-[#0D9488] text-white font-extrabold flex items-center justify-center text-sm tracking-wide shadow-sm group-hover:bg-[#0F766E] transition">
+          BL
+        </span>
+        <div>
+          <span class="block font-bold tracking-wider text-sm sm:text-base leading-tight">BACTERIA LEARNING</span>
+          <span class="block text-xs text-slate-300">Biologi SMA Kelas X • Fase E</span>
+        </div>
+      </button>
+
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Buka atau tutup menu navigasi"
+        aria-expanded="false"
+        class="lg:hidden p-2.5 rounded-xl border border-white/20 text-white hover:bg-white/10 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <nav id="desktopNav" class="hidden lg:flex items-center gap-1.5 text-sm font-medium" aria-label="Navigasi Halaman Utama">
+        <button type="button" data-page="beranda" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Beranda</button>
+        <button type="button" data-page="materi" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Materi Bakteri</button>
+        <button type="button" data-page="perbandingan" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Struktur Membran Sel</button>
+        <button type="button" data-page="simulasi" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Simulasi Gram</button>
+        <button type="button" data-page="galeri" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Galeri</button>
+        <button type="button" data-page="kuis" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Kuis</button>
+        <button type="button" data-page="refleksi" class="nav-page-btn px-3.5 py-2 rounded-xl transition">Refleksi</button>
+      </nav>
+    </div>
+
+    <div id="mobileNav" class="hidden lg:hidden bg-[#091724] border-t border-white/10 px-4 py-3 space-y-1 text-sm">
+      <button type="button" data-page="beranda" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Beranda</button>
+      <button type="button" data-page="materi" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Materi Bakteri</button>
+      <button type="button" data-page="perbandingan" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Struktur Membran Sel</button>
+      <button type="button" data-page="simulasi" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Simulasi Gram</button>
+      <button type="button" data-page="galeri" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Galeri</button>
+      <button type="button" data-page="kuis" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Kuis</button>
+      <button type="button" data-page="refleksi" class="nav-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl transition">Refleksi</button>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- ==================== HALAMAN 1: BERANDA ==================== -->
+    <section id="view-beranda" class="page-view">
+      <div class="bg-gradient-to-br from-[#0F2537] via-[#13344E] to-[#0F766E] text-white py-14 sm:py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-teal-200 border border-white/15">
+              Kurikulum Merdeka • Biologi SMA Kelas X (Fase E)
+            </span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              Mengenal Bakteri dan Teknik Pewarnaan Gram
+            </h1>
+            <p class="text-slate-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Mengapa dua bakteri yang tampak bening di bawah mikroskop dapat berubah menjadi <strong>ungu</strong> atau <strong>merah muda</strong> setelah melalui prosedur pewarnaan Gram? Kuncinya terletak pada <strong>arsitektur selubung dan membran sel</strong> masing-masing bakteri yang menentukan apakah kompleks kristal violet-iodin mampu bertahan saat dicuci alkohol 95%.
+            </p>
+            <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Melalui <strong>BACTERIA LEARNING</strong>, kamu akan mempelajari anatomi sel, membandingkan struktur membran sel <span class="font-semibold text-purple-200">Staphylococcus aureus</span> (Gram positif) dan <span class="font-semibold text-rose-200">Escherichia coli</span> (Gram negatif), serta menjalankan simulasi praktikum interaktif secara bertahap dari sterilisasi ose hingga lensa objektif mikroskop <strong>100x</strong>.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" data-page="materi" class="page-trigger px-5 py-3 rounded-xl bg-white text-[#0F2537] hover:bg-slate-100 font-semibold text-sm sm:text-base shadow-sm transition">
+                Pelajari Materi Bakteri →
+              </button>
+              <button type="button" data-page="simulasi" class="page-trigger px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm sm:text-base shadow-md transition">
+                Mulai Simulasi Pewarnaan Gram
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white text-slate-800 rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-200">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="w-2.5 h-7 rounded-full bg-[#0D9488]"></span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#0F2537]">Tujuan Pembelajaran</h2>
+            </div>
+            <ul class="space-y-3 text-sm sm:text-base text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-[#F0FDFA] text-[#0D9488] border border-[#0D9488]/30 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <span>Mengenali bentuk sel, susunan sel, dan bagian-bagian struktur sel <em>Staphylococcus aureus</em> (kokus ungu bergerombol, Gram positif) serta <em>Escherichia coli</em> (basil merah muda, Gram negatif).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-[#F0FDFA] text-[#0D9488] border border-[#0D9488]/30 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                <span>Membandingkan struktur membran sel dan lapisan selubung sel bakteri Gram positif dan Gram negatif beserta fungsinya.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-[#F0FDFA] text-[#0D9488] border border-[#0D9488]/30 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                <span>Memahami urutan kerja reagen Gram A (Kristal Violet), Gram B (Iodin/Lugol), Gram C (Alkohol 95%), dan Gram D (Safranin) beserta pembilasan yang tepat.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-[#F0FDFA] text-[#0D9488] border border-[#0D9488]/30 flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                <span>Menganalisis peran kritis dekolorisasi dan mengamati hasil pewarnaan pada perbesaran mikroskop 4x hingga 100x.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F2537]">Halaman Pembelajaran Interaktif</h2>
+          <p class="text-sm text-slate-600">Klik kartu atau menu navigasi di atas untuk berpindah halaman secara langsung.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button type="button" data-page="materi" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 2</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Materi &amp; Struktur Sel Bakteri</h3>
+            <p class="text-xs text-slate-600 mt-1">Ilustrasi mikroskop dan anatomi sel <em>S. aureus</em> dan <em>E. coli</em> lengkap dengan garis penunjuk tiap bagian.</p>
+          </button>
+          <button type="button" data-page="perbandingan" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 3</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Perbandingan Struktur Membran Sel</h3>
+            <p class="text-xs text-slate-600 mt-1">Diagram autentik struktur membran sel Gram positif vs Gram negatif lengkap dengan penunjuk bagiannya.</p>
+          </button>
+          <button type="button" data-page="simulasi" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 4</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Simulasi Praktikum Pewarnaan Gram</h3>
+            <p class="text-xs text-slate-600 mt-1">Prosedur lengkap berbasis geser &amp; pipet tetes klik, bilas keran, pengeringan bunsen, minyak imersi, &amp; zoom 4x–100x.</p>
+          </button>
+          <button type="button" data-page="galeri" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 5</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Galeri Ilustrasi Skematis</h3>
+            <p class="text-xs text-slate-600 mt-1">Koleksi visual skematis berlabel jelas untuk membandingkan morfologi dan struktur kedua bakteri.</p>
+          </button>
+          <button type="button" data-page="kuis" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 6</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Kuis Pilihan Ganda</h3>
+            <p class="text-xs text-slate-600 mt-1">5 soal evaluasi konsep pewarnaan Gram dengan skor otomatis dan pembahasan ilmiah.</p>
+          </button>
+          <button type="button" data-page="refleksi" class="page-trigger text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#0D9488] shadow-sm transition group">
+            <span class="text-xs font-bold text-[#0D9488]">Halaman 7</span>
+            <h3 class="font-bold text-[#0F2537] text-base mt-1 group-hover:text-[#0D9488]">Refleksi Pembelajaran</h3>
+            <p class="text-xs text-slate-600 mt-1">Tuliskan catatan refleksi hasil belajar Anda dan simpan langsung di peramban.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 2: MATERI BAKTERI & STRUKTUR SEL ==================== -->
+    <section id="view-materi" class="page-view hidden py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+        <div class="max-w-3xl">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/25 mb-2">
+            Halaman Materi • Karakteristik &amp; Anatomi Sel Bakteri
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Mengenal <em>Staphylococcus aureus</em> dan <em>Escherichia coli</em></h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Setiap ilustrasi di bawah ini menampilkan penampakan mikroskopis dan diagram struktur sel berpenunjuk bagian-bagiannya sebagai ciri khas visual <strong>BACTERIA LEARNING</strong>.
+          </p>
+        </div>
+
+        <!-- A. STAPHYLOCOCCUS AUREUS -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-[#7E22CE] border border-purple-200">
+                Contoh Bakteri Gram Positif
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0F2537] mt-1.5">
+                <em>Staphylococcus aureus</em>
+              </h3>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#7E22CE] text-white">
+              Karakteristik: Ungu (Gram +)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Ilustrasi Mikroskopis S. aureus -->
+            <figure class="lg:col-span-5 bg-purple-50/50 border border-purple-100 rounded-2xl p-4">
+              <svg viewBox="0 0 320 260" class="w-full rounded-xl bg-slate-900 border border-purple-200" role="img" aria-label="Ilustrasi mikroskopis Staphylococcus aureus berbentuk bulat kokus bergerombol menyerupai buah anggur berwarna ungu">
+                <defs>
+                  <radialGradient id="gradScopeSaureus" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="80%" stop-color="#FAF5FF" />
+                    <stop offset="100%" stop-color="#E9D5FF" />
+                  </radialGradient>
+                </defs>
+                <circle cx="160" cy="122" r="100" fill="url(#gradScopeSaureus)" stroke="#7E22CE" stroke-width="4" />
+                <circle cx="160" cy="122" r="93" fill="none" stroke="#C084FC" stroke-width="1" stroke-dasharray="4 3" />
+
+                <g fill="#7E22CE" stroke="#4C1D95" stroke-width="1.8">
+                  <circle cx="136" cy="96" r="12" />
+                  <circle cx="158" cy="92" r="12" />
+                  <circle cx="180" cy="98" r="12" />
+                  <circle cx="126" cy="117" r="12" />
+                  <circle cx="148" cy="115" r="12" />
+                  <circle cx="170" cy="117" r="12" />
+                  <circle cx="190" cy="120" r="12" />
+                  <circle cx="137" cy="137" r="12" />
+                  <circle cx="159" cy="136" r="12" />
+                  <circle cx="179" cy="139" r="12" />
+                  <circle cx="149" cy="156" r="12" />
+                  <circle cx="169" cy="155" r="12" />
+                  <circle cx="98" cy="86" r="9.5" />
+                  <circle cx="115" cy="82" r="9.5" />
+                  <circle cx="106" cy="100" r="9.5" />
+                </g>
+                <g fill="#F3E8FF" opacity="0.7">
+                  <circle cx="133" cy="93" r="3" />
+                  <circle cx="155" cy="89" r="3" />
+                  <circle cx="145" cy="112" r="3" />
+                  <circle cx="167" cy="114" r="3" />
+                  <circle cx="156" cy="133" r="3" />
+                </g>
+
+                <line x1="88" y1="192" x2="132" y2="192" stroke="#4C1D95" stroke-width="2.5" />
+                <text x="110" y="187" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4C1D95">5 µm</text>
+                <text x="160" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#F3E8FF">
+                  Ilustrasi Skematis Mikroskop • Kokus Ungu Bergerombol
+                </text>
+              </svg>
+              <figcaption class="mt-3 text-xs text-slate-700 leading-relaxed">
+                <strong>Ilustrasi Mikroskop (Skematis):</strong> Sel bulat (<em>kokus</em>) bergerombol menyerupai buah anggur dan berwarna <strong>ungu</strong>.
+              </figcaption>
+            </figure>
+
+            <!-- Ilustrasi Anatomi Struktur Sel S. aureus dengan Penunjuk Bagian -->
+            <figure class="lg:col-span-7 bg-[#F0FDFA]/60 border border-teal-100 rounded-2xl p-4">
+              <svg viewBox="0 0 460 260" class="w-full rounded-xl bg-white border border-slate-200" role="img" aria-label="Ilustrasi struktur sel Staphylococcus aureus dengan garis penunjuk bagian kapsul, peptidoglikan tebal, membran plasma, sitoplasma, nukleoid, dan ribosom">
+                <circle cx="215" cy="130" r="96" fill="#FAF5FF" stroke="#C084FC" stroke-width="2.5" stroke-dasharray="5 3" />
+                <circle cx="215" cy="130" r="82" fill="#0D9488" stroke="#0F766E" stroke-width="2.5" />
+                <circle cx="215" cy="130" r="73" fill="none" stroke="#99F6E4" stroke-width="2" stroke-dasharray="6 4" />
+                <circle cx="215" cy="130" r="61" fill="#0F2537" />
+                <circle cx="215" cy="130" r="53" fill="#F8FAFC" />
+
+                <!-- Nukleoid -->
+                <path
+                  d="M196 118 C186 105, 214 96, 224 110 C236 122, 228 144, 210 144 C192 144, 188 128, 204 123 C218 118, 226 132, 214 137"
+                  fill="none"
+                  stroke="#7E22CE"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <!-- Ribosom -->
+                <g fill="#0F2537">
+                  <circle cx="182" cy="112" r="3" />
+                  <circle cx="177" cy="136" r="3" />
+                  <circle cx="192" cy="158" r="3" />
+                  <circle cx="236" cy="154" r="3" />
+                  <circle cx="248" cy="132" r="3" />
+                  <circle cx="242" cy="106" r="3" />
+                </g>
+
+                <!-- Garis Penunjuk Kiri -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="132" y1="78" x2="88" y2="44" />
+                  <circle cx="132" cy="78" r="2.5" fill="#0F2537" />
+                  <line x1="142" y1="115" x2="88" y2="105" />
+                  <circle cx="142" cy="115" r="2.5" fill="#0F2537" />
+                  <line x1="158" y1="145" x2="88" y2="165" />
+                  <circle cx="158" cy="145" r="2.5" fill="#0F2537" />
+                  <line x1="184" y1="164" x2="88" y2="216" />
+                  <circle cx="184" cy="164" r="2.5" fill="#0F2537" />
+                </g>
+
+                <g font-size="10.5" font-weight="700" fill="#0F2537">
+                  <text x="10" y="42">Lapisan Luar / Kapsul</text>
+                  <text x="10" y="102" fill="#0F766E">Peptidoglikan Tebal</text>
+                  <text x="10" y="114" font-size="9" font-weight="600" fill="#475569">(Tanpa Membran Luar)</text>
+                  <text x="10" y="168">Membran Plasma</text>
+                  <text x="10" y="219">Sitoplasma</text>
+                </g>
+
+                <!-- Garis Penunjuk Kanan -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="224" y1="112" x2="326" y2="62" />
+                  <circle cx="224" cy="112" r="2.5" fill="#7E22CE" />
+                  <line x1="248" y1="132" x2="326" y2="132" />
+                  <circle cx="248" cy="132" r="2.5" fill="#0F2537" />
+                  <line x1="296" y1="145" x2="326" y2="195" />
+                  <circle cx="296" cy="145" r="2.5" fill="#0D9488" />
+                </g>
+
+                <g font-size="10.5" font-weight="700" fill="#0F2537">
+                  <text x="331" y="65" fill="#7E22CE">Nukleoid (DNA)</text>
+                  <text x="331" y="135">Ribosom (70S)</text>
+                  <text x="331" y="194" fill="#0F766E">Pengunci Kompleks CV-I</text>
+                  <text x="331" y="206" font-size="9" font-weight="600" fill="#475569">(Tetap Ungu)</text>
+                </g>
+
+                <text x="230" y="250" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2537">
+                  Struktur Sel Staphylococcus aureus (Ilustrasi Skematis)
+                </text>
+              </svg>
+              <figcaption class="mt-3 text-xs text-slate-700 leading-relaxed">
+                <strong>Struktur Sel <em>S. aureus</em>:</strong> Memiliki lapisan peptidoglikan yang tebal dan membran plasma, tanpa membran luar seperti bakteri Gram negatif.
+              </figcaption>
+            </figure>
+          </div>
+
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm list-none p-0 m-0">
+            <li class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100">
+              <strong class="block text-[#7E22CE] mb-1">Gram Positif</strong>
+              Termasuk bakteri Gram positif.
+            </li>
+            <li class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+              <strong class="block text-[#0F766E] mb-1">Peptidoglikan Tebal</strong>
+              Memiliki lapisan peptidoglikan tebal.
+            </li>
+            <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <strong class="block text-[#0F2537] mb-1">Tanpa Membran Luar</strong>
+              Tidak memiliki membran luar seperti bakteri Gram negatif.
+            </li>
+            <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <strong class="block text-[#0F2537] mb-1">Kompleks Bertahan</strong>
+              Mempertahankan kompleks kristal violet-iodin setelah proses dekolorisasi.
+            </li>
+            <li class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100">
+              <strong class="block text-[#7E22CE] mb-1">Tampak Ungu</strong>
+              Tampak ungu setelah pewarnaan Gram.
+            </li>
+          </ul>
+        </article>
+
+        <!-- B. ESCHERICHIA COLI -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-[#E11D48] border border-rose-200">
+                Contoh Bakteri Gram Negatif
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0F2537] mt-1.5">
+                <em>Escherichia coli</em>
+              </h3>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#E11D48] text-white">
+              Karakteristik: Merah Muda (Gram -)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Ilustrasi Mikroskopis E. coli -->
+            <figure class="lg:col-span-5 bg-rose-50/50 border border-rose-100 rounded-2xl p-4">
+              <svg viewBox="0 0 320 260" class="w-full rounded-xl bg-slate-900 border border-rose-200" role="img" aria-label="Ilustrasi mikroskopis Escherichia coli berbentuk sel batang basil berwarna merah muda tunggal dan berkelompok">
+                <defs>
+                  <radialGradient id="gradScopeEcoli" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="80%" stop-color="#FFF1F2" />
+                    <stop offset="100%" stop-color="#FFE4E6" />
+                  </radialGradient>
+                </defs>
+                <circle cx="160" cy="122" r="100" fill="url(#gradScopeEcoli)" stroke="#E11D48" stroke-width="4" />
+                <circle cx="160" cy="122" r="93" fill="none" stroke="#FDA4AF" stroke-width="1" stroke-dasharray="4 3" />
+
+                <g fill="#F43F5E" stroke="#9F1239" stroke-width="1.8">
+                  <rect x="98" y="78" width="44" height="14" rx="7" transform="rotate(-12 120 85)" />
+                  <rect x="166" y="74" width="46" height="14" rx="7" transform="rotate(14 189 81)" />
+                  <rect x="86" y="114" width="45" height="14" rx="7" transform="rotate(6 108 121)" />
+                  <rect x="144" y="110" width="46" height="14" rx="7" transform="rotate(-8 167 117)" />
+                  <rect x="196" y="118" width="42" height="14" rx="7" transform="rotate(22 217 125)" />
+                  <rect x="112" y="148" width="46" height="14" rx="7" transform="rotate(-16 135 155)" />
+                  <rect x="168" y="152" width="44" height="14" rx="7" transform="rotate(9 190 159)" />
+                </g>
+
+                <line x1="88" y1="192" x2="132" y2="192" stroke="#9F1239" stroke-width="2.5" />
+                <text x="110" y="187" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9F1239">5 µm</text>
+                <text x="160" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#FFE4E6">
+                  Ilustrasi Skematis Mikroskop • Basil Merah Muda
+                </text>
+              </svg>
+              <figcaption class="mt-3 text-xs text-slate-700 leading-relaxed">
+                <strong>Ilustrasi Mikroskop (Skematis):</strong> Sel batang (<em>basil</em>), umumnya tunggal atau tampak berkelompok, dan berwarna <strong>merah muda</strong>.
+              </figcaption>
+            </figure>
+
+            <!-- Ilustrasi Anatomi Struktur Sel E. coli dengan Penunjuk Bagian -->
+            <figure class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <svg viewBox="0 0 460 260" class="w-full rounded-xl bg-white border border-slate-200" role="img" aria-label="Ilustrasi struktur sel Escherichia coli dengan garis penunjuk membran luar LPS, peptidoglikan tipis, ruang periplasma, membran plasma, sitoplasma, nukleoid, pili, dan flagela">
+                <path
+                  d="M326 122 C352 104, 366 142, 392 122 C412 106, 426 136, 446 120"
+                  fill="none"
+                  stroke="#0F2537"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M324 138 C348 156, 368 128, 394 146 C414 160, 428 136, 444 148"
+                  fill="none"
+                  stroke="#0F2537"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+
+                <g stroke="#64748B" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="150" y1="74" x2="144" y2="60" />
+                  <line x1="185" y1="72" x2="185" y2="57" />
+                  <line x1="225" y1="72" x2="228" y2="57" />
+                  <line x1="268" y1="74" x2="275" y2="60" />
+                  <line x1="150" y1="186" x2="144" y2="200" />
+                  <line x1="190" y1="188" x2="190" y2="203" />
+                  <line x1="235" y1="188" x2="238" y2="203" />
+                  <line x1="275" y1="186" x2="282" y2="200" />
+                </g>
+
+                <rect x="115" y="72" width="212" height="116" rx="58" fill="#F59E0B" stroke="#B45309" stroke-width="2.2" />
+                <rect x="123" y="80" width="196" height="100" rx="50" fill="#CCFBF1" stroke="#0D9488" stroke-width="2" />
+                <rect x="131" y="88" width="180" height="84" rx="42" fill="#0F2537" />
+                <rect x="137" y="94" width="168" height="72" rx="36" fill="#FFF1F2" />
+
+                <path
+                  d="M178 124 C172 110, 206 106, 218 118 C230 130, 214 148, 194 144 C176 140, 184 124, 202 126 C216 128, 224 116, 236 128"
+                  fill="none"
+                  stroke="#E11D48"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                />
+                <g fill="#0F2537">
+                  <circle cx="158" cy="122" r="2.8" />
+                  <circle cx="164" cy="142" r="2.8" />
+                  <circle cx="254" cy="116" r="2.8" />
+                  <circle cx="268" cy="134" r="2.8" />
+                  <circle cx="250" cy="148" r="2.8" />
+                </g>
+
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="138" y1="84" x2="88" y2="42" />
+                  <circle cx="138" cy="84" r="2.5" fill="#B45309" />
+                  <line x1="127" y1="115" x2="88" y2="104" />
+                  <circle cx="127" cy="115" r="2.5" fill="#0D9488" />
+                  <line x1="133" y1="142" x2="88" y2="162" />
+                  <circle cx="133" cy="142" r="2.5" fill="#0F2537" />
+                  <line x1="162" y1="154" x2="88" y2="215" />
+                  <circle cx="162" cy="154" r="2.5" fill="#0F2537" />
+                </g>
+
+                <g font-size="10" font-weight="700" fill="#0F2537">
+                  <text x="8" y="38" fill="#B45309">Membran Luar (LPS)</text>
+                  <text x="8" y="100" fill="#0F766E">Peptidoglikan Tipis</text>
+                  <text x="8" y="111" font-size="9" font-weight="600" fill="#475569">&amp; Ruang Periplasma</text>
+                  <text x="8" y="165">Membran Plasma</text>
+                  <text x="8" y="218">Sitoplasma</text>
+                </g>
+
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="275" y1="62" x2="342" y2="38" />
+                  <circle cx="275" cy="62" r="2.2" fill="#64748B" />
+                  <line x1="226" y1="116" x2="342" y2="82" />
+                  <circle cx="226" cy="116" r="2.5" fill="#E11D48" />
+                  <line x1="392" y1="122" x2="392" y2="184" />
+                  <circle cx="392" cy="122" r="2.5" fill="#0F2537" />
+                  <line x1="268" y1="134" x2="342" y2="214" />
+                  <circle cx="268" cy="134" r="2.5" fill="#0F2537" />
+                </g>
+
+                <g font-size="10" font-weight="700" fill="#0F2537">
+                  <text x="347" y="41">Pili / Fimbriae</text>
+                  <text x="347" y="85" fill="#E11D48">Nukleoid (DNA)</text>
+                  <text x="366" y="196">Flagela</text>
+                  <text x="347" y="217">Ribosom (70S)</text>
+                </g>
+
+                <text x="230" y="250" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2537">
+                  Struktur Sel Escherichia coli (Ilustrasi Skematis)
+                </text>
+              </svg>
+              <figcaption class="mt-3 text-xs text-slate-700 leading-relaxed">
+                <strong>Struktur Sel <em>E. coli</em>:</strong> Memiliki membran luar (kaya lipid &amp; LPS), lapisan peptidoglikan tipis, ruang periplasma, dan membran plasma.
+              </figcaption>
+            </figure>
+          </div>
+
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm list-none p-0 m-0">
+            <li class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+              <strong class="block text-[#E11D48] mb-1">Gram Negatif</strong>
+              Termasuk bakteri Gram negatif.
+            </li>
+            <li class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+              <strong class="block text-[#0F766E] mb-1">Peptidoglikan Tipis</strong>
+              Memiliki lapisan peptidoglikan tipis.
+            </li>
+            <li class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+              <strong class="block text-amber-900 mb-1">Membran Luar</strong>
+              Memiliki membran luar.
+            </li>
+            <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <strong class="block text-[#0F2537] mb-1">Kehilangan Kompleks</strong>
+              Kehilangan kompleks kristal violet-iodin saat proses dekolorisasi.
+            </li>
+            <li class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+              <strong class="block text-[#E11D48] mb-1">Menyerap Safranin</strong>
+              Menyerap safranin sehingga tampak merah muda.
+            </li>
+          </ul>
+        </article>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="beranda" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Beranda
+          </button>
+          <button type="button" data-page="perbandingan" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Lanjut ke Perbandingan Struktur Membran Sel →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 3: PERBANDINGAN STRUKTUR MEMBRAN SEL ==================== -->
+    <section id="view-perbandingan" class="page-view hidden py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl mb-8">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/25 mb-2">
+            Halaman Perbandingan • Arsitektur Membran &amp; Selubung Sel
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Perbandingan Struktur Membran Sel</h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Perbandingan berdampingan antara struktur membran sel dan selubung bakteri Gram positif (<em>Staphylococcus aureus</em>) dan Gram negatif (<em>Escherichia coli</em>) lengkap dengan penunjuk bagiannya.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 1. Struktur Membran Sel Gram Positif dengan Penunjuk -->
+            <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-base sm:text-lg font-bold text-[#0F2537]">1. Membran Sel Gram Positif (<em>S. aureus</em>)</h3>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-purple-100 text-[#7E22CE]">Gram Positif</span>
+              </div>
+              <svg viewBox="0 0 420 270" class="w-full rounded-xl bg-white border border-slate-200" role="img" aria-label="Ilustrasi struktur membran sel Gram positif dengan penunjuk lapisan peptidoglikan tebal, asam teikoat, ruang periplasma sempit, dan membran plasma fosfolipid bilayer">
+                <!-- Lapisan Peptidoglikan Tebal -->
+                <rect x="135" y="26" width="150" height="92" rx="8" fill="#0D9488" stroke="#0F766E" stroke-width="2" />
+                <g stroke="#99F6E4" stroke-width="1.4" stroke-dasharray="6 4">
+                  <line x1="145" y1="46" x2="275" y2="46" />
+                  <line x1="145" y1="68" x2="275" y2="68" />
+                  <line x1="145" y1="90" x2="275" y2="90" />
+                </g>
+
+                <!-- Ruang Periplasma Sempit -->
+                <rect x="135" y="122" width="150" height="22" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2" />
+
+                <!-- Membran Plasma (Fosfolipid Bilayer) -->
+                <rect x="135" y="149" width="150" height="44" rx="8" fill="#0F2537" />
+                <!-- Kepala fosfolipid atas & bawah membran plasma -->
+                <g fill="#5EEAD4">
+                  <circle cx="150" cy="155" r="3" />
+                  <circle cx="164" cy="155" r="3" />
+                  <circle cx="178" cy="155" r="3" />
+                  <circle cx="192" cy="155" r="3" />
+                  <circle cx="206" cy="155" r="3" />
+                  <circle cx="220" cy="155" r="3" />
+                  <circle cx="234" cy="155" r="3" />
+                  <circle cx="248" cy="155" r="3" />
+                  <circle cx="262" cy="155" r="3" />
+                </g>
+                <g fill="#38BDF8">
+                  <circle cx="150" cy="187" r="3" />
+                  <circle cx="164" cy="187" r="3" />
+                  <circle cx="178" cy="187" r="3" />
+                  <circle cx="192" cy="187" r="3" />
+                  <circle cx="206" cy="187" r="3" />
+                  <circle cx="220" cy="187" r="3" />
+                  <circle cx="234" cy="187" r="3" />
+                  <circle cx="248" cy="187" r="3" />
+                  <circle cx="262" cy="187" r="3" />
+                </g>
+
+                <!-- Sitoplasma -->
+                <rect x="135" y="198" width="150" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+                <text x="210" y="218" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">Sitoplasma Sel</text>
+
+                <!-- Penunjuk Kiri -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="135" y1="56" x2="108" y2="56" />
+                  <circle cx="135" cy="56" r="2.5" fill="#0F766E" />
+                  <line x1="135" y1="133" x2="108" y2="133" />
+                  <circle cx="135" cy="133" r="2.5" fill="#64748B" />
+                  <line x1="135" y1="171" x2="108" y2="171" />
+                  <circle cx="135" cy="171" r="2.5" fill="#0F2537" />
+                </g>
+                <g font-size="9.5" font-weight="700" fill="#0F2537" text-anchor="end">
+                  <text x="104" y="54" fill="#0F766E">Peptidoglikan</text>
+                  <text x="104" y="66" fill="#0F766E">Tebal</text>
+                  <text x="104" y="131">Ruang</text>
+                  <text x="104" y="143">Periplasma</text>
+                  <text x="104" y="169">Membran Plasma</text>
+                  <text x="104" y="181" font-size="8.5" font-weight="600" fill="#475569">(Fosfolipid Bilayer)</text>
+                </g>
+
+                <!-- Penunjuk Kanan -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="285" y1="72" x2="312" y2="72" />
+                  <circle cx="285" cy="72" r="2.5" fill="#7E22CE" />
+                  <line x1="285" y1="171" x2="312" y2="171" />
+                  <circle cx="285" cy="171" r="2.5" fill="#0D9488" />
+                </g>
+                <g font-size="9.5" font-weight="700" fill="#0F2537">
+                  <text x="316" y="70" fill="#7E22CE">Asam Teikoat</text>
+                  <text x="316" y="82" font-size="8.5" font-weight="600" fill="#475569">&amp; Lipoteikoat</text>
+                  <text x="316" y="169" fill="#0F766E">Tanpa Membran</text>
+                  <text x="316" y="181" fill="#0F766E">Luar (LPS)</text>
+                </g>
+
+                <text x="210" y="256" text-anchor="middle" fill="#7E22CE" font-size="11" font-weight="800">
+                  Hasil Pewarnaan Gram: UNGU (Kompleks CV-I Bertahan)
+                </text>
+              </svg>
+            </div>
+
+            <!-- 2. Struktur Membran Sel Gram Negatif dengan Penunjuk -->
+            <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-base sm:text-lg font-bold text-[#0F2537]">2. Membran Sel Gram Negatif (<em>E. coli</em>)</h3>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-100 text-[#E11D48]">Gram Negatif</span>
+              </div>
+              <svg viewBox="0 0 420 270" class="w-full rounded-xl bg-white border border-slate-200" role="img" aria-label="Ilustrasi struktur membran sel Gram negatif dengan penunjuk lipopolisakarida LPS, membran luar, ruang periplasma, peptidoglikan tipis, dan membran plasma">
+                <!-- Rantai LPS di atas membran luar -->
+                <g stroke="#B45309" stroke-width="2" fill="none">
+                  <path d="M152 34 Q147 24 155 18" />
+                  <path d="M180 34 Q175 24 183 18" />
+                  <path d="M210 34 Q205 24 213 18" />
+                  <path d="M240 34 Q235 24 243 18" />
+                  <path d="M268 34 Q263 24 271 18" />
+                </g>
+
+                <!-- Membran Luar -->
+                <rect x="135" y="34" width="150" height="44" rx="7" fill="#F59E0B" stroke="#B45309" stroke-width="1.8" />
+
+                <!-- Ruang Periplasma & Peptidoglikan Tipis -->
+                <rect x="135" y="83" width="150" height="61" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4" />
+                <rect x="143" y="103" width="134" height="20" rx="5" fill="#0D9488" />
+
+                <!-- Membran Plasma -->
+                <rect x="135" y="149" width="150" height="44" rx="8" fill="#0F2537" />
+                <g fill="#5EEAD4">
+                  <circle cx="150" cy="155" r="3" />
+                  <circle cx="164" cy="155" r="3" />
+                  <circle cx="178" cy="155" r="3" />
+                  <circle cx="192" cy="155" r="3" />
+                  <circle cx="206" cy="155" r="3" />
+                  <circle cx="220" cy="155" r="3" />
+                  <circle cx="234" cy="155" r="3" />
+                  <circle cx="248" cy="155" r="3" />
+                  <circle cx="262" cy="155" r="3" />
+                </g>
+                <g fill="#38BDF8">
+                  <circle cx="150" cy="187" r="3" />
+                  <circle cx="164" cy="187" r="3" />
+                  <circle cx="178" cy="187" r="3" />
+                  <circle cx="192" cy="187" r="3" />
+                  <circle cx="206" cy="187" r="3" />
+                  <circle cx="220" cy="187" r="3" />
+                  <circle cx="234" cy="187" r="3" />
+                  <circle cx="248" cy="187" r="3" />
+                  <circle cx="262" cy="187" r="3" />
+                </g>
+
+                <!-- Sitoplasma -->
+                <rect x="135" y="198" width="150" height="32" rx="6" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.2" />
+                <text x="210" y="218" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="700">Sitoplasma Sel</text>
+
+                <!-- Penunjuk Kiri -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="152" y1="24" x2="108" y2="34" />
+                  <circle cx="152" cy="24" r="2.3" fill="#B45309" />
+                  <line x1="135" y1="56" x2="108" y2="68" />
+                  <circle cx="135" cy="56" r="2.5" fill="#F59E0B" />
+                  <line x1="143" y1="113" x2="108" y2="113" />
+                  <circle cx="143" cy="113" r="2.5" fill="#0D9488" />
+                  <line x1="135" y1="171" x2="108" y2="171" />
+                  <circle cx="135" cy="171" r="2.5" fill="#0F2537" />
+                </g>
+                <g font-size="9.5" font-weight="700" fill="#0F2537" text-anchor="end">
+                  <text x="104" y="34" fill="#B45309">Lipopolisakarida</text>
+                  <text x="104" y="45" fill="#B45309">(LPS)</text>
+                  <text x="104" y="69">Membran Luar</text>
+                  <text x="104" y="111" fill="#0F766E">Peptidoglikan</text>
+                  <text x="104" y="123" fill="#0F766E">Tipis</text>
+                  <text x="104" y="171">Membran Plasma</text>
+                </g>
+
+                <!-- Penunjuk Kanan -->
+                <g stroke="#334155" stroke-width="1.3">
+                  <line x1="285" y1="92" x2="312" y2="92" />
+                  <circle cx="285" cy="92" r="2.5" fill="#64748B" />
+                  <line x1="285" y1="171" x2="312" y2="171" />
+                  <circle cx="285" cy="171" r="2.5" fill="#E11D48" />
+                </g>
+                <g font-size="9.5" font-weight="700" fill="#0F2537">
+                  <text x="316" y="90">Ruang</text>
+                  <text x="316" y="102">Periplasma</text>
+                  <text x="316" y="169" fill="#E11D48">Kompleks CV-I</text>
+                  <text x="316" y="181" fill="#E11D48">Keluar → Safranin</text>
+                </g>
+
+                <text x="210" y="256" text-anchor="middle" fill="#E11D48" font-size="11" font-weight="800">
+                  Hasil Pewarnaan Gram: MERAH MUDA (Menyerap Safranin)
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-slate-200 rounded-xl overflow-hidden">
+              <thead>
+                <tr class="bg-[#0F2537] text-white text-left">
+                  <th class="p-3.5 border border-slate-700">Struktur Membran &amp; Selubung</th>
+                  <th class="p-3.5 border border-slate-700">Fungsi</th>
+                  <th class="p-3.5 border border-slate-700">Gram Positif (<em>S. aureus</em>)</th>
+                  <th class="p-3.5 border border-slate-700">Gram Negatif (<em>E. coli</em>)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3.5 font-semibold text-[#0F2537] border border-slate-200">Membran plasma</td>
+                  <td class="p-3.5 border border-slate-200">Membran fosfolipid ganda pengatur transpor selektif sel.</td>
+                  <td class="p-3.5 border border-slate-200">Ada di bagian dalam.</td>
+                  <td class="p-3.5 border border-slate-200">Ada di bagian dalam.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3.5 font-semibold text-[#0F2537] border border-slate-200">Lapisan peptidoglikan</td>
+                  <td class="p-3.5 border border-slate-200">Menjaga bentuk dan kekuatan mekanik sel; memengaruhi retensi kompleks kristal violet-iodin.</td>
+                  <td class="p-3.5 border border-slate-200 font-semibold text-[#0F766E]">Tebal (menahan warna ungu).</td>
+                  <td class="p-3.5 border border-slate-200 font-semibold text-[#E11D48]">Tipis (mudah melepas warna ungu saat dekolorisasi).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3.5 font-semibold text-[#0F2537] border border-slate-200">Membran luar &amp; LPS</td>
+                  <td class="p-3.5 border border-slate-200">Lapisan membran tambahan kaya lipid dan lipopolisakarida (LPS).</td>
+                  <td class="p-3.5 border border-slate-200">Tidak memiliki membran luar.</td>
+                  <td class="p-3.5 border border-slate-200">Memiliki membran luar ber-LPS.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3.5 font-semibold text-[#0F2537] border border-slate-200">Ruang periplasma</td>
+                  <td class="p-3.5 border border-slate-200">Area di antara membran plasma dan lapisan luar tempat enzim bekerja.</td>
+                  <td class="p-3.5 border border-slate-200">Sempit.</td>
+                  <td class="p-3.5 border border-slate-200">Jelas di antara membran plasma dan membran luar.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="materi" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Materi Bakteri
+          </button>
+          <button type="button" data-page="simulasi" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Lanjut ke Simulasi Pewarnaan Gram →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 4: SIMULASI INTERAKTIF PEWARNAAN GRAM ==================== -->
+    <section id="view-simulasi" class="page-view hidden py-8 sm:py-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#0D9488]/15 text-[#0F766E] border border-[#0D9488]/30 mb-2">
+              Laboratorium Virtual Interaktif • Prosedur Lengkap 1–16
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Simulasi Interaktif Teknik Pewarnaan Gram</h2>
+            <p class="mt-1 text-slate-600 text-sm sm:text-base">
+              Ikuti urutan bernomor di rak prosedur: geser ose &amp; preparat di meja kerja, geser pipet ke preparat lalu klik <strong>Teteskan</strong>, buang cat/bilas keran, keringkan tanpa menyentuh api, beri minyak imersi, dan perbesar di mikroskop <strong>4x → 10x → 40x → 100x</strong>.
+            </p>
+          </div>
+          <button id="btnResetLab" type="button" class="px-4 py-2.5 rounded-xl bg-[#0F2537] hover:bg-[#091724] text-white font-semibold text-xs sm:text-sm shadow-sm transition shrink-0">
+            ↺ Ulangi Simulasi dari Awal
+          </button>
+        </div>
+
+        <!-- Progress Bar Utama -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span id="labStepBadge" class="px-3 py-1 rounded-lg bg-[#0F2537] text-white text-xs sm:text-sm font-bold">
+              Tahap 1 dari 16
+            </span>
+            <span id="labStepTitle" class="text-sm sm:text-base font-bold text-[#0F2537]">
+              Langkah 1: Sterilisasi Ose di atas Bunsen
+            </span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-3">
+            <div id="labProgressBar" class="h-full bg-gradient-to-r from-[#0D9488] to-[#0F2537] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnStartLab" type="button" class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              Mulai
+            </button>
+            <button id="btnPrevLab" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed text-[#0F2537] font-semibold text-xs sm:text-sm border border-slate-300 transition">
+              Kembali
+            </button>
+            <button id="btnNextLab" type="button" class="px-4 py-2 rounded-xl bg-[#0F2537] hover:bg-[#091724] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              Lanjutkan
+            </button>
+            <button id="btnResetLab" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#0F2537] font-semibold text-xs sm:text-sm border border-[#0F2537] transition">
+              ↺ Ulangi
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner Informasi Waktu/Prosedur Khusus (mis. 2-5 menit Gram A, 30 detik Gram B, dekolorisasi Gram C) -->
+        <div id="labInfoBanner" class="hidden rounded-2xl bg-[#F0FDFA] border border-[#0D9488] p-4 text-slate-800 text-sm shadow-sm">
+          <p id="labInfoBannerTitle" class="font-bold text-[#0F766E]"></p>
+          <p id="labInfoBannerText" class="mt-1 leading-relaxed"></p>
+        </div>
+
+        <!-- Peringatan Tahap Kritis Dekolorisasi -->
+        <div id="labCriticalWarning" class="hidden rounded-2xl bg-amber-50 border-l-4 border-amber-500 p-4 text-amber-950 text-sm shadow-sm">
+          <p class="font-bold text-amber-900">Peringatan Tahap Kritis — Dekolorisasi (Larutan Gram C • Alkohol 95%)</p>
+          <p class="mt-1 leading-relaxed">
+            Dekolorisasi merupakan tahap pembeda utama pewarnaan Gram. Tetes-teteskan alkohol 95% sampai warna ungu pada bakteri Gram negatif luntur. <strong>Dekolorisasi berlebihan</strong> dapat membuat bakteri Gram positif tampak keliru (kehilangan warna ungu), sedangkan <strong>dekolorisasi yang kurang</strong> dapat menyebabkan bakteri Gram negatif tetap tampak ungu.
+          </p>
+        </div>
+
+        <!-- AREA UTAMA: MEJA PRAKTIKUM (KIRI) & URUTAN PROSEDUR 1–16 (KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- KOLOM KIRI (7 KOLOM) -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white rounded-2xl border-2 border-[#0D9488] p-4 sm:p-5 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="labActionPill" class="px-2.5 py-1 rounded-lg bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/30 text-xs font-bold">
+                  Prosedur Aktif
+                </span>
+                <span id="labSubProgressLabel" class="text-xs sm:text-sm font-extrabold text-[#0F2537]">
+                  Progres: 0%
+                </span>
+              </div>
+              <p id="labInstructionText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+              <!-- Kontrol Pipet: Geser ke preparat lalu klik Teteskan -->
+              <div id="pipetteActionPanel" class="hidden flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <span id="pipetteStatusText" class="text-xs font-semibold text-slate-700">
+                  Geser pipet ke atas kaca objek kiri (<em>S. aureus</em>) atau kanan (<em>E. coli</em>).
+                </span>
+                <button
+                  id="btnDropLiquid"
+                  type="button"
+                  disabled
+                  class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-sm transition"
+                >
+                  💧 Teteskan Cairan
+                </button>
+              </div>
+
+              <!-- Kontrol Perbesaran Mikroskop (4x -> 10x -> 40x -> 100x) -->
+              <div id="zoomActionPanel" class="hidden bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-teal-300">Lensa Objektif Mikroskop (Klik Berurutan)</span>
+                  <span id="zoomBadgeText" class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-teal-600 text-white">Perbesaran: 4x</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button type="button" data-zoom="0" class="zoom-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold border transition">4x</button>
+                  <button type="button" data-zoom="1" class="zoom-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold border transition">10x</button>
+                  <button type="button" data-zoom="2" class="zoom-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold border transition">40x</button>
+                  <button type="button" data-zoom="3" class="zoom-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold border transition">100x</button>
+                </div>
+                <p id="zoomHelperText" class="text-[11px] text-slate-300">
+                  Klik lensa <strong>10x</strong> untuk melanjutkan fokus perbesaran.
+                </p>
+              </div>
+
+              <!-- Kanvas Meja Kerja Interaktif -->
+              <div id="workbenchContainer" class="lab-touch-area relative rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
+                <svg id="workbenchCanvas" viewBox="0 0 540 250" class="w-full h-auto block cursor-grab active:cursor-grabbing" role="img" aria-label="Meja praktikum pewarnaan Gram interaktif dengan bunsen, tabung reaksi S. aureus dan E. coli, dua ose terpisah, dua kaca objek, keran air mengalir, pipet, dan mikroskop">
+                  <!-- Permukaan Meja -->
+                  <rect x="0" y="198" width="540" height="52" fill="#1E293B" />
+                  <line x1="0" y1="198" x2="540" y2="198" stroke="#334155" stroke-width="2" />
+
+                  <!-- Pembakar Bunsen -->
+                  <g id="wbFlameStation" class="hidden">
+                    <rect x="232" y="185" width="76" height="13" rx="4" fill="#64748B" />
+                    <rect x="260" y="130" width="20" height="55" rx="2" fill="#94A3B8" />
+                    <circle cx="270" cy="170" r="4" fill="#0F172A" />
+                    <g class="flame-anim">
+                      <path d="M270 55 C250 88, 253 120, 270 130 C287 120, 290 88, 270 55 Z" fill="#38BDF8" opacity="0.9" />
+                      <path d="M270 78 C259 98, 261 120, 270 128 C279 120, 281 98, 270 78 Z" fill="#FEF08A" opacity="0.95" />
+                    </g>
+                    <text x="270" y="220" text-anchor="middle" fill="#CBD5E1" font-size="10.5" font-weight="600">
+                      Pembakar Bunsen (Geser Alat Sesuai Instruksi)
+                    </text>
+                  </g>
+
+                  <!-- Tabung Reaksi S. aureus & E. coli (Pengambilan Bakteri) -->
+                  <g id="wbTubesStation" class="hidden">
+                    <rect x="210" y="72" width="38" height="92" rx="16" fill="#FAF5FF" fill-opacity="0.22" stroke="#C084FC" stroke-width="2" />
+                    <rect x="212" y="114" width="34" height="48" rx="14" fill="#7E22CE" fill-opacity="0.45" />
+                    <text x="229" y="64" text-anchor="middle" fill="#E9D5FF" font-size="10" font-weight="700">Tabung S. aureus</text>
+                    <text id="tubeBadgeLeft" x="229" y="180" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-weight="700">Ose 1 Ambil</text>
+
+                    <rect x="292" y="72" width="38" height="92" rx="16" fill="#FFF1F2" fill-opacity="0.22" stroke="#FDA4AF" stroke-width="2" />
+                    <rect x="294" y="114" width="34" height="48" rx="14" fill="#F43F5E" fill-opacity="0.45" />
+                    <text x="311" y="64" text-anchor="middle" fill="#FECDD3" font-size="10" font-weight="700">Tabung E. coli</text>
+                    <text id="tubeBadgeRight" x="311" y="180" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-weight="700">Ose 2 Ambil</text>
+                  </g>
+
+                  <!-- Keran dengan Air Mengalir Melalui Tangan -->
+                  <g id="wbSinkStation" class="hidden">
+                    <rect x="235" y="38" width="70" height="14" rx="5" fill="#94A3B8" />
+                    <path d="M270 52 L270 76" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round" />
+                    <path d="M266 78 L264 118 M270 78 L270 120 M274 78 L276 118" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 3" />
+                    <ellipse cx="270" cy="126" rx="22" ry="9" fill="#FDBA74" stroke="#EA580C" stroke-width="1.5" />
+                    <path d="M264 135 L262 185 M270 135 L270 185 M276 135 L278 185" stroke="#7DD3FC" stroke-width="2.2" opacity="0.85" />
+                    <text x="270" y="218" text-anchor="middle" fill="#BAE6FD" font-size="10.5" font-weight="700">
+                      Keran Air Mengalir Melalui Tangan (Geser Preparat ke Sini)
+                    </text>
+                  </g>
+
+                  <!-- Dua Kaca Objek di Meja Kerja -->
+                  <g id="wbSlidesStation" class="hidden">
+                    <rect id="wbSlideLeftRect" x="28" y="88" width="182" height="90" rx="10" fill="#E2E8F0" opacity="0.18" stroke="#94A3B8" stroke-width="2" />
+                    <ellipse id="wbSlideLeftSmear" cx="119" cy="133" rx="52" ry="25" fill="#CBD5E1" opacity="0.15" stroke="#94A3B8" stroke-dasharray="4 3" />
+                    <text x="119" y="75" text-anchor="middle" fill="#E9D5FF" font-size="11" font-weight="700">Kiri: S. aureus (Gram +)</text>
+                    <text id="wbSlideLeftStatus" x="119" y="192" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="700">0% / 50%</text>
+
+                    <rect id="wbSlideRightRect" x="242" y="88" width="182" height="90" rx="10" fill="#E2E8F0" opacity="0.18" stroke="#94A3B8" stroke-width="2" />
+                    <ellipse id="wbSlideRightSmear" cx="333" cy="133" rx="52" ry="25" fill="#CBD5E1" opacity="0.15" stroke="#94A3B8" stroke-dasharray="4 3" />
+                    <text x="333" y="75" text-anchor="middle" fill="#FECDD3" font-size="11" font-weight="700">Kanan: E. coli (Gram -)</text>
+                    <text id="wbSlideRightStatus" x="333" y="192" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="700">0% / 50%</text>
+                  </g>
+
+                  <!-- Target Mikroskop -->
+                  <g id="wbScopeTarget" class="hidden">
+                    <rect x="358" y="42" width="152" height="148" rx="14" fill="#0F2537" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="5 3" />
+                    <rect x="394" y="162" width="80" height="12" rx="4" fill="#94A3B8" />
+                    <path d="M450 162 L450 92 Q450 76 434 76 L420 76" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round" />
+                    <rect x="412" y="56" width="14" height="28" rx="3" fill="#38BDF8" transform="rotate(-18 419 70)" />
+                    <rect x="394" y="122" width="54" height="7" rx="2" fill="#0D9488" />
+                    <text x="434" y="34" text-anchor="middle" fill="#5EEAD4" font-size="10.5" font-weight="700">Geser Preparat ke Mikroskop</text>
+                  </g>
+
+                  <!-- ALAT GESER A1: Jarum Ose 1 (Khusus S. aureus / Gram +) -->
+                  <g id="draggableOse1" class="hidden" transform="translate(105, 86)">
+                    <rect x="-78" y="-5" width="60" height="10" rx="5" fill="#7E22CE" />
+                    <line x1="-18" y1="0" x2="20" y2="0" stroke="#E9D5FF" stroke-width="3" />
+                    <circle id="draggableOse1Loop" cx="27" cy="0" r="7" fill="none" stroke="#E9D5FF" stroke-width="3" />
+                    <text id="ose1Caption" x="-22" y="-13" text-anchor="middle" fill="#E9D5FF" font-size="10" font-weight="700">Ose 1 (S. aureus)</text>
+                  </g>
+
+                  <!-- ALAT GESER A2: Jarum Ose 2 (Khusus E. coli / Gram -) -->
+                  <g id="draggableOse2" class="hidden" transform="translate(105, 148)">
+                    <rect x="-78" y="-5" width="60" height="10" rx="5" fill="#0D9488" />
+                    <line x1="-18" y1="0" x2="20" y2="0" stroke="#FECDD3" stroke-width="3" />
+                    <circle id="draggableOse2Loop" cx="27" cy="0" r="7" fill="none" stroke="#FECDD3" stroke-width="3" />
+                    <text id="ose2Caption" x="-22" y="-13" text-anchor="middle" fill="#FECDD3" font-size="10" font-weight="700">Ose 2 (E. coli)</text>
+                  </g>
+
+                  <!-- ALAT GESER B: Kaca Objek / Preparat -->
+                  <g id="draggableSlide" class="hidden" transform="translate(115, 86)">
+                    <rect x="-64" y="-22" width="128" height="44" rx="7" fill="#E0F2FE" opacity="0.92" stroke="#38BDF8" stroke-width="2" />
+                    <circle cx="-26" cy="0" r="10" fill="#7E22CE" opacity="0.75" />
+                    <circle cx="26" cy="0" r="10" fill="#F43F5E" opacity="0.75" />
+                    <text id="draggableSlideCaption" x="0" y="-29" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">Geser Preparat</text>
+                  </g>
+
+                  <!-- ALAT GESER C: Pipet Tetes -->
+                  <g id="draggablePipette" class="hidden" transform="translate(480, 96)">
+                    <rect x="-9" y="-46" width="18" height="24" rx="9" fill="#0D9488" />
+                    <rect x="-6" y="-22" width="12" height="36" rx="3" fill="#E2E8F0" opacity="0.9" stroke="#94A3B8" stroke-width="1.5" />
+                    <rect id="pipetteFluidRect" x="-4" y="-8" width="8" height="20" rx="2" fill="#7E22CE" />
+                    <polygon points="-4,14 4,14 0,27" fill="#CBD5E1" />
+                    <text x="0" y="-54" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Geser Pipet</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Progress Bar Langkah Aktif -->
+              <div class="flex items-center gap-3">
+                <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="labSubProgressBar" class="h-full bg-[#0D9488] transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <span id="labSubProgressPct" class="text-xs font-bold text-[#0F766E] whitespace-nowrap">0%</span>
+              </div>
+            </div>
+
+            <!-- DUA PREPARAT & LENSA MIKROSKOP REAL-TIME -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-bold text-[#0F2537] text-base">Preparat &amp; Pengamatan Mikroskop</h3>
+                <span id="scopeModeLabel" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                  Tampilan Preparat
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Sisi Kiri: S. aureus -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h4 class="font-bold text-[#0F2537] text-sm">Kiri: <em>S. aureus</em></h4>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-[#7E22CE]">Gram Positif</span>
+                  </div>
+                  <div class="rounded-xl bg-white border border-slate-200 p-2 overflow-hidden">
+                    <svg viewBox="0 0 260 175" class="w-full h-auto" role="img" aria-label="Preparat Staphylococcus aureus real-time">
+                      <rect x="16" y="14" width="228" height="147" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+                      <circle id="scopeRingLeft" cx="130" cy="87" r="68" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+                      <circle id="dropOverlayLeft" cx="130" cy="87" r="64" fill="#7E22CE" opacity="0" />
+                      <rect id="rinseOverlayLeft" x="20" y="18" width="220" height="139" rx="10" fill="#38BDF8" opacity="0" />
+
+                      <g id="zoomTransformLeft" transform="translate(130, 87) scale(0.55) translate(-130, -87)">
+                        <g id="cellsSvgLeft" class="bacteria-cells cell-hidden">
+                          <circle cx="110" cy="69" r="10.5" />
+                          <circle cx="130" cy="65" r="10.5" />
+                          <circle cx="150" cy="70" r="10.5" />
+                          <circle cx="100" cy="88" r="10.5" />
+                          <circle cx="121" cy="86" r="10.5" />
+                          <circle cx="142" cy="89" r="10.5" />
+                          <circle cx="112" cy="106" r="10.5" />
+                          <circle cx="133" cy="105" r="10.5" />
+                        </g>
+                        <g id="structureLabelsLeft" class="hidden">
+                          <line x1="150" y1="70" x2="184" y2="48" stroke="#4C1D95" stroke-width="1.2" />
+                          <text x="186" y="47" font-size="8.5" font-weight="800" fill="#4C1D95">Kokus (Bulat)</text>
+                          <line x1="142" y1="89" x2="184" y2="96" stroke="#4C1D95" stroke-width="1.2" />
+                          <text x="186" y="99" font-size="8.5" font-weight="800" fill="#4C1D95">Bergerombol</text>
+                          <text x="130" y="136" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4C1D95">Peptidoglikan Tebal (Ungu)</text>
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="mt-2.5 text-xs sm:text-sm space-y-1">
+                    <p><span class="font-semibold text-[#0F2537]">Warna Sel:</span> <span id="statusColorLeft" class="font-bold text-slate-700">Belum ada apusan</span></p>
+                    <p id="statusDescLeft" class="text-xs text-slate-600 leading-relaxed"></p>
+                  </div>
+                </div>
+
+                <!-- Sisi Kanan: E. coli -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h4 class="font-bold text-[#0F2537] text-sm">Kanan: <em>E. coli</em></h4>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-[#E11D48]">Gram Negatif</span>
+                  </div>
+                  <div class="rounded-xl bg-white border border-slate-200 p-2 overflow-hidden">
+                    <svg viewBox="0 0 260 175" class="w-full h-auto" role="img" aria-label="Preparat Escherichia coli real-time">
+                      <rect x="16" y="14" width="228" height="147" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+                      <circle id="scopeRingRight" cx="130" cy="87" r="68" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+                      <circle id="dropOverlayRight" cx="130" cy="87" r="64" fill="#7E22CE" opacity="0" />
+                      <rect id="rinseOverlayRight" x="20" y="18" width="220" height="139" rx="10" fill="#38BDF8" opacity="0" />
+
+                      <g id="zoomTransformRight" transform="translate(130, 87) scale(0.55) translate(-130, -87)">
+                        <g id="cellsSvgRight" class="bacteria-cells cell-hidden">
+                          <rect x="82" y="62" width="43" height="13" rx="6.5" />
+                          <rect x="135" y="60" width="43" height="13" rx="6.5" transform="rotate(9 156 66)" />
+                          <rect x="90" y="89" width="43" height="13" rx="6.5" transform="rotate(-7 111 95)" />
+                          <rect x="138" y="93" width="42" height="13" rx="6.5" />
+                        </g>
+                        <g id="structureLabelsRight" class="hidden">
+                          <line x1="168" y1="62" x2="188" y2="45" stroke="#9F1239" stroke-width="1.2" />
+                          <text x="190" y="45" font-size="8.5" font-weight="800" fill="#9F1239">Basil (Batang)</text>
+                          <line x1="175" y1="99" x2="188" y2="112" stroke="#9F1239" stroke-width="1.2" />
+                          <text x="190" y="114" font-size="8.5" font-weight="800" fill="#9F1239">Serap Safranin</text>
+                          <text x="130" y="136" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9F1239">Membran Luar + Peptidoglikan Tipis</text>
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="mt-2.5 text-xs sm:text-sm space-y-1">
+                    <p><span class="font-semibold text-[#0F2537]">Warna Sel:</span> <span id="statusColorRight" class="font-bold text-slate-700">Belum ada apusan</span></p>
+                    <p id="statusDescRight" class="text-xs text-slate-600 leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN (5 KOLOM): DAFTAR URUTAN PROSEDUR & RAK REAGEN (1–16) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="mb-3">
+              <h3 class="font-bold text-[#0F2537] text-base">Urutan Prosedur &amp; Rak Reagen (1–16)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Dikerjakan berurutan sesuai nomor langkah untuk menjaga ketepatan prosedur pewarnaan Gram.
+              </p>
+            </div>
+            <div id="procedureSequenceList" class="space-y-2 max-h-[640px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Informasi 6 Aspek pada Tahap Aktif -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-[#F0FDFA] border border-[#0D9488]/25 p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-[#0F766E] mb-1">1. Nama Tahapan</h4>
+              <p id="detailStageName" class="text-sm font-bold text-[#0F2537]"></p>
+            </div>
+            <div class="rounded-xl bg-[#F0FDFA] border border-[#0D9488]/25 p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-[#0F766E] mb-1">2. Reagen / Perlakuan</h4>
+              <p id="detailReagent" class="text-sm font-bold text-[#0F2537]"></p>
+            </div>
+            <div class="rounded-xl bg-[#F0FDFA] border border-[#0D9488]/25 p-4">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-[#0F766E] mb-1">3. Fungsi Reagen / Tahapan</h4>
+              <p id="detailFunction" class="text-sm text-slate-700"></p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-[#0F2537] mb-1">
+              4–6. Proses &amp; Penjelasan Ilmiah Perubahan Warna
+            </h4>
+            <p id="detailExplanation" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Kesimpulan Hasil Akhir pada Perbesaran 100x -->
+          <div id="finalResultSummary" class="hidden rounded-2xl bg-[#F0FDFA] border-2 border-[#0D9488] p-5 space-y-2">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#0F2537]">Ringkasan Hasil Akhir Pengamatan Mikroskop (100x)</h3>
+            <ul class="space-y-1.5 text-sm text-slate-800 list-disc pl-5">
+              <li><strong><em>Staphylococcus aureus</em>:</strong> Sel kokus (bulat) berwarna <strong>ungu</strong> dan tersusun bergerombol menyerupai buah anggur.</li>
+              <li><strong><em>Escherichia coli</em>:</strong> Sel basil (batang) berwarna <strong>merah muda</strong>.</li>
+              <li><strong>Kesimpulan:</strong> Perbedaan warna akhir kedua bakteri disebabkan oleh perbedaan struktur dinding sel dan membran sel yang memengaruhi kemampuan mempertahankan kompleks kristal violet-iodin selama proses dekolorisasi.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tabel Perubahan Warna Terintegrasi -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-base sm:text-lg font-bold text-[#0F2537] mb-3">Tabel Perubahan Warna pada Setiap Tahap</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-[#0F2537] text-white text-left">
+                  <th class="p-3 border-b border-slate-700">Tahapan</th>
+                  <th class="p-3 border-b border-slate-700"><em>S. aureus</em></th>
+                  <th class="p-3 border-b border-slate-700"><em>E. coli</em></th>
+                </tr>
+              </thead>
+              <tbody id="colorSyncTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="perbandingan" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Struktur Membran Sel
+          </button>
+          <button type="button" data-page="galeri" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Lanjut ke Galeri →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 5: GALERI ==================== -->
+    <section id="view-galeri" class="page-view hidden py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl mb-8">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/25 mb-2">
+            Halaman Galeri • Ilustrasi Skematis Berlabel
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Galeri Ilustrasi Bakteri &amp; Membran Sel</h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Semua aset visual pada galeri merupakan <strong>ilustrasi skematis</strong> (bukan foto mikroskopis asli) dengan label yang konsisten untuk <em>Staphylococcus aureus</em> dan <em>Escherichia coli</em>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <figure class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+            <svg viewBox="0 0 280 175" class="w-full rounded-xl bg-slate-900 border border-purple-200" role="img" aria-label="Ilustrasi skematis hasil pewarnaan Gram Staphylococcus aureus kokus ungu bergerombol">
+              <circle cx="140" cy="80" r="62" fill="#FAF5FF" stroke="#7E22CE" stroke-width="3" />
+              <g fill="#7E22CE" stroke="#4C1D95" stroke-width="1.8">
+                <circle cx="118" cy="62" r="11" />
+                <circle cx="140" cy="58" r="11" />
+                <circle cx="162" cy="63" r="11" />
+                <circle cx="108" cy="82" r="11" />
+                <circle cx="130" cy="80" r="11" />
+                <circle cx="152" cy="83" r="11" />
+                <circle cx="120" cy="100" r="11" />
+                <circle cx="142" cy="98" r="11" />
+              </g>
+              <text x="140" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F3E8FF">
+                Ilustrasi Skematis: S. aureus (Kokus Ungu)
+              </text>
+            </svg>
+            <figcaption class="mt-3">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-purple-100 text-[#7E22CE] mb-1">Ilustrasi Skematis</span>
+              <h3 class="font-bold text-[#0F2537] text-sm">1. Hasil Pewarnaan Gram <em>S. aureus</em></h3>
+              <p class="text-xs text-slate-600 mt-1">Kokus ungu tersusun bergerombol seperti buah anggur (Gram positif).</p>
+            </figcaption>
+          </figure>
+
+          <figure class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+            <svg viewBox="0 0 280 175" class="w-full rounded-xl bg-slate-900 border border-rose-200" role="img" aria-label="Ilustrasi skematis hasil pewarnaan Gram Escherichia coli basil merah muda">
+              <circle cx="140" cy="80" r="62" fill="#FFF1F2" stroke="#E11D48" stroke-width="3" />
+              <g fill="#F43F5E" stroke="#9F1239" stroke-width="1.8">
+                <rect x="92" y="56" width="46" height="14" rx="7" />
+                <rect x="146" y="55" width="46" height="14" rx="7" transform="rotate(8 169 62)" />
+                <rect x="102" y="82" width="46" height="14" rx="7" transform="rotate(-6 125 89)" />
+                <rect x="148" y="86" width="44" height="14" rx="7" />
+              </g>
+              <text x="140" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFE4E6">
+                Ilustrasi Skematis: E. coli (Basil Merah Muda)
+              </text>
+            </svg>
+            <figcaption class="mt-3">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-[#E11D48] mb-1">Ilustrasi Skematis</span>
+              <h3 class="font-bold text-[#0F2537] text-sm">2. Hasil Pewarnaan Gram <em>E. coli</em></h3>
+              <p class="text-xs text-slate-600 mt-1">Basil merah muda setelah dekolorisasi dan pewarnaan safranin (Gram negatif).</p>
+            </figcaption>
+          </figure>
+
+          <figure class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+            <svg viewBox="0 0 280 175" class="w-full rounded-xl bg-[#F0FDFA] border border-teal-100" role="img" aria-label="Ilustrasi skematis struktur sel Staphylococcus aureus dengan peptidoglikan tebal">
+              <circle cx="140" cy="80" r="54" fill="#99F6E4" stroke="#0D9488" stroke-width="10" />
+              <circle cx="140" cy="80" r="36" fill="#0F2537" />
+              <circle cx="140" cy="80" r="24" fill="#FFFFFF" />
+              <path d="M132 76 Q140 68 148 76 Q140 86 132 80" fill="none" stroke="#7E22CE" stroke-width="2.5" />
+              <text x="140" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2537">
+                Ilustrasi Skematis: Struktur Sel S. aureus
+              </text>
+            </svg>
+            <figcaption class="mt-3">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-teal-100 text-[#0F766E] mb-1">Ilustrasi Skematis</span>
+              <h3 class="font-bold text-[#0F2537] text-sm">3. Struktur Sel <em>S. aureus</em></h3>
+              <p class="text-xs text-slate-600 mt-1">Lapisan peptidoglikan tebal dan membran plasma tanpa membran luar.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+            <svg viewBox="0 0 280 175" class="w-full rounded-xl bg-amber-50/60 border border-amber-200" role="img" aria-label="Ilustrasi skematis struktur sel batang Escherichia coli dengan membran luar dan peptidoglikan tipis">
+              <rect x="48" y="44" width="184" height="72" rx="36" fill="#F59E0B" opacity="0.38" stroke="#B45309" stroke-width="3.5" />
+              <rect x="64" y="56" width="152" height="48" rx="24" fill="#0D9488" opacity="0.25" stroke="#0D9488" stroke-width="2.5" />
+              <rect x="80" y="66" width="120" height="28" rx="14" fill="#FFFFFF" stroke="#0F2537" stroke-width="2.5" />
+              <text x="140" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2537">
+                Ilustrasi Skematis: Struktur Sel E. coli
+              </text>
+            </svg>
+            <figcaption class="mt-3">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 mb-1">Ilustrasi Skematis</span>
+              <h3 class="font-bold text-[#0F2537] text-sm">4. Struktur Sel <em>E. coli</em></h3>
+              <p class="text-xs text-slate-600 mt-1">Membran luar (LPS), lapisan peptidoglikan tipis, dan membran plasma.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 md:col-span-2 flex flex-col justify-between">
+            <svg viewBox="0 0 580 175" class="w-full rounded-xl bg-slate-50 border border-slate-200" role="img" aria-label="Ilustrasi skematis perbandingan struktur membran sel Gram positif dan Gram negatif berdampingan">
+              <text x="145" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2537">Gram Positif (S. aureus)</text>
+              <rect x="25" y="34" width="240" height="78" rx="8" fill="#0D9488" />
+              <text x="145" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Peptidoglikan Tebal</text>
+              <rect x="25" y="118" width="240" height="32" rx="8" fill="#0F2537" />
+              <text x="145" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Membran Plasma</text>
+
+              <text x="435" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2537">Gram Negatif (E. coli)</text>
+              <rect x="315" y="34" width="240" height="34" rx="8" fill="#F59E0B" />
+              <text x="435" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#0F2537">Membran Luar (LPS)</text>
+              <rect x="315" y="74" width="240" height="38" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+              <text x="435" y="97" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2537">Peptidoglikan Tipis &amp; Periplasma</text>
+              <rect x="315" y="118" width="240" height="32" rx="8" fill="#0F2537" />
+              <text x="435" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Membran Plasma</text>
+            </svg>
+            <figcaption class="mt-3">
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-[#0F2537] mb-1">Ilustrasi Skematis</span>
+              <h3 class="font-bold text-[#0F2537] text-sm">5. Perbandingan Struktur Membran Sel Gram Positif &amp; Gram Negatif</h3>
+              <p class="text-xs text-slate-600 mt-1">Sumber: Ilustrasi skematis internal BACTERIA LEARNING untuk pembelajaran Biologi SMA Kelas X.</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="simulasi" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Simulasi Gram
+          </button>
+          <button type="button" data-page="kuis" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Lanjut ke Kuis →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 6: KUIS ==================== -->
+    <section id="view-kuis" class="page-view hidden py-10 sm:py-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/25 mb-2">
+            Halaman Kuis • Evaluasi Pemahaman
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Kuis Pilihan Ganda Pewarnaan Gram</h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Kerjakan 10 soal pilihan ganda berikut lalu klik <strong>Periksa Jawaban</strong> untuk melihat nilai dan pembahasannya.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+          <div id="quizListContainer" class="space-y-6"></div>
+
+          <div class="flex flex-wrap gap-3 mt-7 pt-5 border-t border-slate-200">
+            <button id="btnCheckQuiz" type="button" class="px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+              Periksa Jawaban
+            </button>
+            <button id="btnRetryQuiz" type="button" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#0F2537] font-semibold text-sm border border-[#0F2537] transition">
+              Ulangi Kuis
+            </button>
+          </div>
+
+          <div id="quizSummaryBox" class="hidden mt-5 rounded-xl bg-[#F0FDFA] border border-[#0D9488] p-4 text-sm sm:text-base font-bold text-[#0F2537]"></div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="galeri" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Galeri
+          </button>
+          <button type="button" data-page="refleksi" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Lanjut ke Refleksi →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 7: REFLEKSI ==================== -->
+    <section id="view-refleksi" class="page-view hidden py-10 sm:py-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#0D9488]/25 mb-2">
+            Halaman Refleksi • Catatan Belajar Mandiri
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2537]">Refleksi Pembelajaran</h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Tuliskan kesimpulan dan refleksi Anda setelah mempelajari struktur membran sel dan prosedur pewarnaan Gram.
+          </p>
+        </div>
+
+        <form id="reflectionForm" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <div>
+            <label for="reflAnswer1" class="block text-sm font-bold text-[#0F2537] mb-2">
+              1. Mengapa <em>Staphylococcus aureus</em> tetap berwarna ungu sedangkan <em>Escherichia coli</em> berubah menjadi merah muda setelah pewarnaan Gram?
+            </label>
+            <textarea id="reflAnswer1" rows="3" placeholder="Tuliskan jawaban refleksi Anda..." class="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+          </div>
+
+          <div>
+            <label for="reflAnswer2" class="block text-sm font-bold text-[#0F2537] mb-2">
+              2. Bagaimana urutan kerja larutan Gram A, Gram B, Gram C (alkohol 95%), dan Gram D serta peran minyak imersi pada perbesaran 100x?
+            </label>
+            <textarea id="reflAnswer2" rows="3" placeholder="Tuliskan jawaban refleksi Anda..." class="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F2537] hover:bg-[#091724] text-white font-semibold text-sm shadow-sm transition">
+              Simpan Refleksi
+            </button>
+            <span id="reflectionSavedMsg" class="text-sm font-semibold text-[#0F766E]" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" data-page="kuis" class="page-trigger px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#0F2537] font-semibold text-sm transition">
+            ← Kembali ke Kuis
+          </button>
+          <button type="button" data-page="beranda" class="page-trigger px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-sm transition">
+            Kembali ke Beranda ↺
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#0F2537] text-slate-300 py-7 text-sm mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div>
+        <p class="font-bold text-white">BACTERIA LEARNING — Mengenal Bakteri dan Teknik Pewarnaan Gram</p>
+        <p class="text-xs text-slate-400 mt-0.5">Biologi SMA Kelas X (Fase E, Kurikulum Merdeka) • Kompatibel GitHub Pages</p>
+      </div>
+      <span class="text-xs text-slate-400"><em>Staphylococcus aureus</em> (Gram +) &amp; <em>Escherichia coli</em> (Gram -)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. SISTEM GANTI HALAMAN (VIEW SWITCHING)
+         ===================================================================== */
+      const PAGES = ["beranda", "materi", "perbandingan", "simulasi", "galeri", "kuis", "refleksi"];
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileNav = document.getElementById("mobileNav");
+      let currentPage = "beranda";
+
+      function goToPage(pageName) {
+        currentPage = PAGES.includes(pageName) ? pageName : "beranda";
+
+        PAGES.forEach((p) => {
+          const sectionEl = document.getElementById(`view-${p}`);
+          if (sectionEl) {
+            sectionEl.classList.toggle("hidden", p !== currentPage);
+          }
+        });
+
+        document.querySelectorAll(".nav-page-btn").forEach((btn) => {
+          const isActive = btn.getAttribute("data-page") === currentPage;
+          btn.classList.remove("bg-[#0D9488]", "text-white", "font-bold", "shadow-sm", "text-slate-200", "hover:bg-white/10");
+          if (isActive) {
+            btn.classList.add("bg-[#0D9488]", "text-white", "font-bold", "shadow-sm");
+            btn.setAttribute("aria-current", "page");
+          } else {
+            btn.classList.add("text-slate-200", "hover:bg-white/10");
+            btn.removeAttribute("aria-current");
+          }
+        });
+
+        if (mobileNav) mobileNav.classList.add("hidden");
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-page]").forEach((trigger) => {
+        trigger.addEventListener("click", () => goToPage(trigger.getAttribute("data-page")));
+      });
+
+      if (mobileMenuBtn && mobileNav) {
+        mobileMenuBtn.addEventListener("click", () => {
+          const willOpen = mobileNav.classList.contains("hidden");
+          mobileNav.classList.toggle("hidden", !willOpen);
+          mobileMenuBtn.setAttribute("aria-expanded", String(willOpen));
+        });
+      }
+
+      goToPage("beranda");
+
+      /* =====================================================================
+         2. SIMULASI INTERAKTIF PEWARNAAN GRAM (16 LANGKAH LENGKAP)
+         ===================================================================== */
+      const ZOOM_STEPS = [
+        { label: "4x", scale: 0.45, hint: "Perbesaran 4x: Bidang pandang luas. Klik lensa 10x untuk memperbesar." },
+        { label: "10x", scale: 0.68, hint: "Perbesaran 10x: Kelompok sel mulai terlihat. Klik lensa 40x untuk mendekatkan." },
+        { label: "40x", scale: 0.92, hint: "Perbesaran 40x: Bentuk kokus & basil mulai jelas. Klik lensa 100x untuk melihat struktur sel!" },
+        { label: "100x", scale: 1.24, hint: "Perbesaran 100x (Minyak Imersi): Struktur dan morfologi sel S. aureus (kokus ungu bergerombol) & E. coli (basil merah muda) tampak jelas!" }
+      ];
+
+      const LAB_PROCEDURES = [
+        {
+          step: 1,
+          mode: "flame_ose",
+          rackLabel: "1. Sterilisasi Dua Ose di Bunsen",
+          pill: "GESER OSE 1 & 2",
+          stageName: "Langkah 1: Sterilisasi Dua Jarum Ose di atas Bunsen",
+          reagent: "Pembakar Bunsen + Jarum Ose 1 (S. aureus) & Jarum Ose 2 (E. coli)",
+          reagentFn: "Mensterilkan kedua jarum ose hingga membara sebelum digunakan mengambil bakteri.",
+          instruction: "Geser Ose 1 (S. aureus) dan Ose 2 (E. coli) ke nyala api bunsen hingga keduanya membara (100%).",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "before",
+          leftColor: "Belum ada apusan",
+          rightColor: "Belum ada apusan",
+          leftClass: "cell-hidden",
+          rightClass: "cell-hidden",
+          leftDesc: "Menunggu pengambilan bakteri S. aureus menggunakan Ose 1.",
+          rightDesc: "Menunggu pengambilan bakteri E. coli menggunakan Ose 2.",
+          explanation: "Kedua jarum ose (Ose 1 untuk bakteri Gram positif dan Ose 2 untuk bakteri Gram negatif) disterilkan di atas bunsen sebelum mengambil biakan."
+        },
+        {
+          step: 2,
+          mode: "pick_bacteria",
+          rackLabel: "2. Pengambilan Bakteri (Ose 1 & Ose 2)",
+          pill: "AMBIL BAKTERI",
+          stageName: "Langkah 2: Pengambilan Bakteri Menggunakan Dua Ose Terpisah",
+          reagent: "Tabung Reaksi S. aureus (Ose 1) & Tabung Reaksi E. coli (Ose 2)",
+          reagentFn: "Mengambil biakan S. aureus dengan Ose 1 dan biakan E. coli dengan Ose 2 dari masing-masing tabung reaksi.",
+          instruction: "Geser Ose 1 ke Tabung S. aureus (50%) dan geser Ose 2 ke Tabung E. coli (50%) untuk mengambil bakteri terlebih dahulu (total 100%).",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "before",
+          leftColor: "Belum ada apusan",
+          rightColor: "Belum ada apusan",
+          leftClass: "cell-hidden",
+          rightClass: "cell-hidden",
+          leftDesc: "Ose 1 mengambil biakan S. aureus dari tabung reaksi (50%).",
+          rightDesc: "Ose 2 mengambil biakan E. coli dari tabung reaksi (50%).",
+          explanation: "Pengambilan bakteri dipisahkan dari proses mengapuskan ke kaca benda, menggunakan dua ose berbeda agar kultur S. aureus dan E. coli tidak saling bercampur."
+        },
+        {
+          step: 3,
+          mode: "smear_slides",
+          rackLabel: "3. Mengapuskan Bakteri ke Preparat (50% + 50%)",
+          pill: "GESER APUSAN",
+          stageName: "Langkah 3: Mengapuskan Bakteri ke Kaca Benda (Preparat)",
+          reagent: "Ose 1 (S. aureus → Kaca Benda Kiri) & Ose 2 (E. coli → Kaca Benda Kanan)",
+          reagentFn: "Mengapuskan biakan yang telah diambil pada masing-masing kaca benda (50% kiri + 50% kanan = 100%).",
+          instruction: "Geser Ose 1 untuk mengapuskan S. aureus pada preparat kiri (50%) dan geser Ose 2 untuk mengapuskan E. coli pada preparat kanan (50%) hingga 100%.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "before",
+          leftColor: "Belum berwarna (apusan)",
+          rightColor: "Belum berwarna (apusan)",
+          leftClass: "cell-uncolored",
+          rightClass: "cell-uncolored",
+          leftDesc: "Apusan S. aureus diapuskan merata pada kaca benda kiri (50%).",
+          rightDesc: "Apusan E. coli diapuskan merata pada kaca benda kanan (50%).",
+          explanation: "Setelah bakteri diambil dengan masing-masing ose, biakan diapuskan pada kaca benda S. aureus (50%) dan kaca benda E. coli (50%) membentuk apusan tipis."
+        },
+        {
+          step: 4,
+          mode: "flame_ose",
+          rackLabel: "4. Sterilisasi Ulang Dua Ose Hingga Membara",
+          pill: "GESER OSE 1 & 2",
+          stageName: "Langkah 4: Mensterilkan Kembali Kedua Ose di atas Bunsen Hingga Membara",
+          reagent: "Pembakar Bunsen + Jarum Ose 1 & Jarum Ose 2",
+          reagentFn: "Membakar sisa bakteri pada kedua jarum ose hingga membara setelah apusan selesai dibuat.",
+          instruction: "Setelah diapuskan, geser Ose 1 dan Ose 2 kembali ke nyala api bunsen hingga keduanya membara (100%).",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "before",
+          leftColor: "Belum berwarna (apusan)",
+          rightColor: "Belum berwarna (apusan)",
+          leftClass: "cell-uncolored",
+          rightClass: "cell-uncolored",
+          leftDesc: "Ose 1 disterilkan ulang setelah mengapuskan S. aureus.",
+          rightDesc: "Ose 2 disterilkan ulang setelah mengapuskan E. coli.",
+          explanation: "Mensterilkan kedua ose kembali hingga membara setelah diapuskan menjaga keamanan kerja laboratorium dan mencegah kontaminasi."
+        },
+        {
+          step: 5,
+          mode: "fix_slide",
+          rackLabel: "5. Fiksasi Preparat di atas Bunsen (3x)",
+          pill: "GESER PREPARAT",
+          stageName: "Langkah 5: Fiksasi Preparat di atas Bunsen",
+          reagent: "Pembakar Bunsen (Fiksasi)",
+          reagentFn: "Mematikan bakteri dan melekatkan bakteri pada kaca benda tanpa mengubah struktur selnya.",
+          instruction: "Geser kaca benda melewati api bunsen sebanyak 3 kali untuk mematikan bakteri dan melekatkannya pada kaca benda tanpa mengubah struktur selnya.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "before",
+          leftColor: "Belum berwarna (terfiksasi)",
+          rightColor: "Belum berwarna (terfiksasi)",
+          leftClass: "cell-uncolored",
+          rightClass: "cell-uncolored",
+          leftDesc: "Apusan S. aureus terfiksasi pada kaca benda; belum diberi pewarna.",
+          rightDesc: "Apusan E. coli terfiksasi pada kaca benda; belum diberi pewarna.",
+          explanation: "Apusan bakteri telah difiksasi untuk mematikan bakteri dan melekatkan bakteri pada kaca benda tanpa mengubah struktur selnya. Sel belum diwarnai sehingga belum menunjukkan warna khas Gram positif atau Gram negatif."
+        },
+        {
+          step: 6,
+          mode: "pipette",
+          pipetteColor: "#7E22CE",
+          isWater: false,
+          rackLabel: "6. Larutan Gram A (Kristal Violet • 2–5 mnt)",
+          pill: "PIPET + KLIK",
+          stageName: "Langkah 6: Pemberian Zat Warna Primer Kristal Violet (Larutan Gram A)",
+          reagent: "Larutan Gram A — Kristal Violet (Pewarna Primer)",
+          reagentFn: "Mewarnai sel bakteri secara umum (pewarna primer) menjadi ungu.",
+          instruction: "Geser pipet Kristal Violet ke kaca benda kiri lalu klik 'Teteskan' (50%), lalu ke kaca benda kanan dan klik 'Teteskan' (50%).",
+          infoBanner: {
+            title: "Informasi Waktu Perendaman Kristal Violet (Larutan Gram A)",
+            text: "Pada prosedur laboratorium, kaca benda yang sudah difiksasi digenangi oleh zat warna primer Kristal Violet (larutan Gram A) selama 2 sampai 5 menit (informasi waktu acuan)."
+          },
+          isCritical: false,
+          tableKey: "cv",
+          leftColor: "Ungu",
+          rightColor: "Ungu",
+          leftClass: "cell-purple",
+          rightClass: "cell-purple",
+          leftDesc: "Tergenang kristal violet; sel S. aureus menjadi ungu.",
+          rightDesc: "Tergenang kristal violet; sel E. coli juga menjadi ungu.",
+          explanation: "Kristal violet merupakan pewarna utama yang masuk dan mewarnai kedua jenis bakteri. Pada tahap ini, keduanya masih tampak ungu sehingga belum dapat dibedakan."
+        },
+        {
+          step: 7,
+          mode: "discard_slide",
+          rackLabel: "7. Buang Sisa Cat Gram A (Tanpa Bilas)",
+          pill: "GESER BUANG",
+          stageName: "Langkah 7: Membuang Sisa Cat Larutan Gram A Tanpa Dibilas",
+          reagent: "Preparat Kaca Benda (Buang Sisa Cat Tanpa Bilas Air)",
+          reagentFn: "Membuang kelebihan cairan kristal violet tanpa membilas dengan air.",
+          instruction: "Geser preparat ke area pembuangan untuk membuang sisa cat larutan Gram A tanpa dibilas air.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "cv",
+          leftColor: "Ungu",
+          rightColor: "Ungu",
+          leftClass: "cell-purple",
+          rightClass: "cell-purple",
+          leftDesc: "Sisa cat Gram A dibuang tanpa dibilas; S. aureus tetap ungu.",
+          rightDesc: "Sisa cat Gram A dibuang tanpa dibilas; E. coli tetap ungu.",
+          explanation: "Setelah digenangi kristal violet selama 2 sampai 5 menit, sisa cat larutan Gram A dibuang dan langsung dilanjutkan tanpa dibilas air agar zat warna tidak tercuci sebelum diikat mordan."
+        },
+        {
+          step: 8,
+          mode: "pipette",
+          pipetteColor: "#B45309",
+          isWater: false,
+          rackLabel: "8. Larutan Gram B (Iodin / Mordan • 30 dtk)",
+          pill: "PIPET + KLIK",
+          stageName: "Langkah 8: Pemberian Larutan Cat Gram B Berisi Iodin (Mordan)",
+          reagent: "Larutan Gram B — Iodin / Lugol (Mordan)",
+          reagentFn: "Berfungsi sebagai mordan yang membantu membentuk kompleks kristal violet-iodin agar lebih sukar keluar dari sel.",
+          instruction: "Geser pipet larutan Gram B (iodin) ke preparat kiri lalu klik 'Teteskan', lalu ke preparat kanan dan klik 'Teteskan'.",
+          infoBanner: {
+            title: "Informasi Waktu Kerja Larutan Gram B (Iodin)",
+            text: "Larutan cat Gram B sebagai mordan berisi iodin bekerja selama 30 detik (informasi waktu acuan)."
+          },
+          isCritical: false,
+          tableKey: "iodine",
+          leftColor: "Ungu",
+          rightColor: "Ungu",
+          leftClass: "cell-purple",
+          rightClass: "cell-purple",
+          leftDesc: "Terbentuk kompleks kristal violet-iodin; S. aureus tetap ungu.",
+          rightDesc: "Terbentuk kompleks kristal violet-iodin; E. coli tetap ungu.",
+          explanation: "Iodin berfungsi sebagai mordan, yaitu membantu membentuk kompleks kristal violet-iodin yang lebih sukar keluar dari sel. Pada tahap ini, kedua jenis bakteri masih tampak ungu."
+        },
+        {
+          step: 9,
+          mode: "rinse_tap",
+          rackLabel: "9. Buang Cat Gram B dengan Air Mengalir (Tangan)",
+          pill: "GESER KE KERAN",
+          stageName: "Langkah 9: Membuang Sisa Cat Gram B dengan Air Mengalir Melalui Tangan",
+          reagent: "Air Mengalir Melalui Tangan (Keran)",
+          reagentFn: "Membuang sisa larutan iodin dengan aliran air lembut yang dialirkan melalui tangan.",
+          instruction: "Geser preparat ke keran dengan air mengalir yang dialiri melalui tangan untuk membuang sisa cat Gram B.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "iodine",
+          leftColor: "Ungu",
+          rightColor: "Ungu",
+          leftClass: "cell-purple",
+          rightClass: "cell-purple",
+          leftDesc: "Dibilas air mengalir melalui tangan; S. aureus tetap ungu.",
+          rightDesc: "Dibilas air mengalir melalui tangan; E. coli tetap ungu.",
+          explanation: "Membilas dengan air mengalir yang dialirkan melalui tangan membantu mengontrol kekuatan aliran air agar apusan bakteri pada kaca benda tidak terlepas."
+        },
+        {
+          step: 10,
+          mode: "pipette",
+          pipetteColor: "#0284C7",
+          isWater: false,
+          rackLabel: "10. Larutan Gram C (Alkohol 95% • Dekolorisasi)",
+          pill: "KRITIS • PIPET",
+          stageName: "Langkah 10: Dekolorisasi dengan Larutan Gram C (Alkohol 95%)",
+          reagent: "Larutan Gram C — Alkohol 95% (Dekolorisator)",
+          reagentFn: "Melarutkan lipid membran luar dan melunturkan warna ungu sampai batas pembeda Gram positif dan Gram negatif.",
+          instruction: "Geser pipet Alkohol 95% ke preparat kiri lalu klik 'Teteskan' hingga luntur/teruji, lalu ke preparat kanan dan klik 'Teteskan' sampai warna ungunya hilang.",
+          infoBanner: null,
+          isCritical: true,
+          tableKey: "decolor",
+          leftColor: "Ungu",
+          rightColor: "Tidak berwarna",
+          leftClass: "cell-purple",
+          rightClass: "cell-decolorized",
+          leftDesc: "Lapisan peptidoglikan tebal terdehidrasi dan mempertahankan kompleks kristal violet-iodin sehingga tetap ungu.",
+          rightDesc: "Alkohol 95% mengganggu membran luar kaya lipid dan kompleks kristal violet-iodin keluar melalui peptidoglikan tipis sehingga menjadi tidak berwarna.",
+          explanation: "Pada S. aureus, lapisan peptidoglikan tebal mengalami dehidrasi saat terkena alkohol 95% sehingga mempertahankan kompleks kristal violet-iodin (tetap ungu). Pada E. coli, alkohol 95% mengganggu membran luar kaya lipid dan memudahkan kompleks kristal violet-iodin keluar melalui lapisan peptidoglikan yang tipis sehingga sel menjadi tidak berwarna."
+        },
+        {
+          step: 11,
+          mode: "rinse_tap",
+          rackLabel: "11. Cuci dengan Air Mengalir Melalui Tangan",
+          pill: "GESER KE KERAN",
+          stageName: "Langkah 11: Mencuci Preparat dengan Air Mengalir Melalui Tangan",
+          reagent: "Air Mengalir Melalui Tangan (Keran)",
+          reagentFn: "Menghentikan proses dekolorisasi alkohol 95% dan membilas sisa pelarut.",
+          instruction: "Geser preparat ke keran dengan air mengalir yang dialiri melalui tangan untuk mencuci preparat setelah dekolorisasi.",
+          infoBanner: null,
+          isCritical: true,
+          tableKey: "decolor",
+          leftColor: "Ungu",
+          rightColor: "Tidak berwarna",
+          leftClass: "cell-purple",
+          rightClass: "cell-decolorized",
+          leftDesc: "Dicuci air mengalir melalui tangan; S. aureus tetap ungu.",
+          rightDesc: "Dicuci air mengalir melalui tangan; E. coli tetap tidak berwarna.",
+          explanation: "Pencucian segera dengan air mengalir melalui tangan menghentikan kerja alkohol 95% sehingga hasil dekolorisasi tetap akurat."
+        },
+        {
+          step: 12,
+          mode: "pipette",
+          pipetteColor: "#E11D48",
+          isWater: false,
+          rackLabel: "12. Larutan Gram D (Safranin • Cat Lawan)",
+          pill: "PIPET + KLIK",
+          stageName: "Langkah 12: Menggenangi dengan Larutan Gram D (Safranin / Cat Lawan)",
+          reagent: "Larutan Gram D — Safranin (Pewarna Lawan / Tandingan)",
+          reagentFn: "Mewarnai sel bakteri Gram negatif yang telah kehilangan warna ungu menjadi merah muda.",
+          instruction: "Geser pipet Safranin (Gram D) ke preparat kiri lalu klik 'Teteskan', lalu ke preparat kanan dan klik 'Teteskan'.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu",
+          rightColor: "Merah muda",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Warna ungu kompleks kristal violet-iodin tetap dominan sehingga S. aureus terlihat ungu.",
+          rightDesc: "Sel E. coli yang tidak berwarna menyerap safranin dan berubah menjadi merah muda.",
+          explanation: "Safranin merupakan pewarna tandingan yang mewarnai sel Gram negatif yang telah kehilangan warna kristal violet-iodin pada tahap dekolorisasi. Pada bakteri Gram positif, warna ungu dari kompleks kristal violet-iodin tetap dominan sehingga sel terlihat ungu."
+        },
+        {
+          step: 13,
+          mode: "rinse_tap",
+          rackLabel: "13. Buang Sisa Cat & Bilas Air Mengalir (Tangan)",
+          pill: "GESER KE KERAN",
+          stageName: "Langkah 13: Membuang Sisa Cat Gram D & Membilas Air Mengalir Melalui Tangan",
+          reagent: "Air Mengalir Melalui Tangan (Keran)",
+          reagentFn: "Membilas sisa zat warna safranin agar latar pengamatan mikroskop bersih.",
+          instruction: "Geser preparat ke keran dengan air mengalir yang dialiri melalui tangan untuk membuang sisa cat dan membilasnya.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu",
+          rightColor: "Merah muda",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Sisa cat dibilas air mengalir; S. aureus tetap ungu.",
+          rightDesc: "Sisa cat dibilas air mengalir; E. coli tampak merah muda.",
+          explanation: "Pembilasan sisa safranin menggunakan air mengalir melalui tangan membersihkan kelebihan pewarna lawan tanpa melunturkan warna sel."
+        },
+        {
+          step: 14,
+          mode: "dry_warm",
+          rackLabel: "14. Keringkan di atas Bunsen (Jangan Sentuh Api)",
+          pill: "GESER HANGAT",
+          stageName: "Langkah 14: Mengeringkan Preparat di atas Bunsen (Jangan Menyentuh Api)",
+          reagent: "Panas di atas Bunsen (Tanpa Menyentuh Api)",
+          reagentFn: "Mengeringkan sisa air pada preparat secara perlahan tanpa membakar atau menyentuh nyala api.",
+          instruction: "Geser preparat di atas bunsen agar kering, namun jangan sampai menyentuh apinya (0% → 100%).",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu (kering)",
+          rightColor: "Merah muda (kering)",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Preparat S. aureus kering tanpa menyentuh api.",
+          rightDesc: "Preparat E. coli kering tanpa menyentuh api.",
+          explanation: "Preparat dilewatkan di zona hangat di atas bunsen agar cepat kering tanpa menyentuh api secara langsung sehingga apusan sel dan zat warna tidak rusak."
+        },
+        {
+          step: 15,
+          mode: "pipette",
+          pipetteColor: "#FACC15",
+          isWater: false,
+          rackLabel: "15. Teteskan Minyak Imersi dengan Pipet",
+          pill: "PIPET IMERSI",
+          stageName: "Langkah 15: Meneteskan Minyak Imersi dengan Pipet",
+          reagent: "Minyak Imersi (Immersion Oil)",
+          reagentFn: "Mengoptimalkan pembiasan cahaya antara kaca benda dan lensa objektif 100x.",
+          instruction: "Geser pipet minyak imersi ke preparat kiri lalu klik 'Teteskan' (50%), lalu ke preparat kanan dan klik 'Teteskan' (50%).",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu (+ Minyak Imersi)",
+          rightColor: "Merah muda (+ Minyak Imersi)",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Preparat S. aureus telah ditetesi minyak imersi.",
+          rightDesc: "Preparat E. coli telah ditetesi minyak imersi.",
+          explanation: "Minyak imersi membantu memfokuskan berkas cahaya pada perbesaran tinggi (100x) agar struktur sel bakteri tampak jelas."
+        },
+        {
+          step: 16,
+          mode: "move_to_scope",
+          rackLabel: "16. Geser Preparat ke Mikroskop",
+          pill: "GESER KE MIKROSKOP",
+          stageName: "Langkah 16: Memindahkan Preparat ke Meja Mikroskop",
+          reagent: "Mikroskop Cahaya",
+          reagentFn: "Menempatkan preparat pada meja mikroskop sebelum pengaturan perbesaran lensa objektif.",
+          instruction: "Geser preparat ke area mikroskop untuk memulai pengamatan lensa.",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu (di mikroskop)",
+          rightColor: "Merah muda (di mikroskop)",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Preparat S. aureus siap difokuskan di mikroskop.",
+          rightDesc: "Preparat E. coli siap difokuskan di mikroskop.",
+          explanation: "Preparat yang telah diberi minyak imersi dipindahkan ke meja mikroskop agar dapat diamati mulai dari perbesaran rendah hingga 100x."
+        },
+        {
+          step: 17,
+          mode: "zoom_scope",
+          rackLabel: "17. Klik Perbesaran Mikroskop (4x → 10x → 40x → 100x)",
+          pill: "KLIK 4x–100x",
+          stageName: "Langkah 17: Pengamatan Perbesaran Bertahap (4x → 10x → 40x → 100x)",
+          reagent: "Lensa Objektif Mikroskop (4x, 10x, 40x, 100x)",
+          reagentFn: "Memperbesar bayangan preparat secara bertahap hingga 100x untuk melihat struktur sel bakteri.",
+          instruction: "Klik perbesaran secara berurutan: 4x → klik 10x → klik 40x → klik 100x. Pada 100x langsung tampak struktur sel bakteri!",
+          infoBanner: null,
+          isCritical: false,
+          tableKey: "safranin",
+          leftColor: "Ungu (Kokus Bergerombol)",
+          rightColor: "Merah muda (Basil Batang)",
+          leftClass: "cell-purple",
+          rightClass: "cell-pink",
+          leftDesc: "Hasil akhir 100x: Kokus berwarna ungu dan tersusun bergerombol.",
+          rightDesc: "Hasil akhir 100x: Basil berbentuk batang berwarna merah muda.",
+          explanation: "Perbedaan warna akhir kedua bakteri disebabkan oleh perbedaan struktur dinding sel yang memengaruhi kemampuan mempertahankan kompleks kristal violet-iodin selama proses dekolorisasi."
+        }
+      ];
+
+      const COLOR_TABLE_SPEC = [
+        { key: "before", stage: "Sebelum pewarnaan", saureus: "Belum berwarna", ecoli: "Belum berwarna" },
+        { key: "cv", stage: "Kristal violet", saureus: "Ungu", ecoli: "Ungu" },
+        { key: "iodine", stage: "Lugol/iodin", saureus: "Ungu", ecoli: "Ungu" },
+        { key: "decolor", stage: "Alkohol/dekolorisasi", saureus: "Ungu", ecoli: "Tidak berwarna" },
+        { key: "safranin", stage: "Safranin", saureus: "Ungu", ecoli: "Merah muda" }
+      ];
+
+      let labIndex = 0; // 0..16
+      let completedCount = 0; // 0..17
+      let hasStartedLab = false;
+
+      // Sub-state interaksi langkah
+      let progressVal = 0; // 0..100
+      let ose1FlameDone = false;
+      let ose2FlameDone = false;
+      let pickLeftDone = false; // Langkah 2: Ose 1 ambil S. aureus (50%)
+      let pickRightDone = false; // Langkah 2: Ose 2 ambil E. coli (50%)
+      let smearLeft = 0; // 0..50 (Ose 1 ke preparat kiri)
+      let smearRight = 0; // 0..50 (Ose 2 ke preparat kanan)
+      let flamePassCount = 0; // Langkah 5: 0..3
+      let insideFlame = false;
+
+      let droppedLeft = false; // Langkah pipet kiri (50%)
+      let droppedRight = false; // Langkah pipet kanan (50%)
+      let activePipetteTarget = null; // "left" | "right" | null
+
+      let zoomIndex = 0; // 0=4x, 1=10x, 2=40x, 3=100x
+      let activeDragTool = null; // "ose1" | "ose2" | "slide" | "pipette" | null
+      let lastPoint = null;
+
+      const labDom = {
+        btnStart: document.getElementById("btnStartLab"),
+        btnPrev: document.getElementById("btnPrevLab"),
+        btnNext: document.getElementById("btnNextLab"),
+        btnReset: document.getElementById("btnResetLab"),
+        stepBadge: document.getElementById("labStepBadge"),
+        stepTitle: document.getElementById("labStepTitle"),
+        progressBar: document.getElementById("labProgressBar"),
+        infoBanner: document.getElementById("labInfoBanner"),
+        infoBannerTitle: document.getElementById("labInfoBannerTitle"),
+        infoBannerText: document.getElementById("labInfoBannerText"),
+        criticalWarning: document.getElementById("labCriticalWarning"),
+        actionPill: document.getElementById("labActionPill"),
+        subProgressLabel: document.getElementById("labSubProgressLabel"),
+        instructionText: document.getElementById("labInstructionText"),
+        pipettePanel: document.getElementById("pipetteActionPanel"),
+        pipetteStatus: document.getElementById("pipetteStatusText"),
+        btnDrop: document.getElementById("btnDropLiquid"),
+        zoomPanel: document.getElementById("zoomActionPanel"),
+        zoomBadge: document.getElementById("zoomBadgeText"),
+        zoomHelper: document.getElementById("zoomHelperText"),
+        workbenchContainer: document.getElementById("workbenchContainer"),
+        workbenchCanvas: document.getElementById("workbenchCanvas"),
+        wbFlame: document.getElementById("wbFlameStation"),
+        wbTubes: document.getElementById("wbTubesStation"),
+        tubeBadgeLeft: document.getElementById("tubeBadgeLeft"),
+        tubeBadgeRight: document.getElementById("tubeBadgeRight"),
+        wbSink: document.getElementById("wbSinkStation"),
+        wbSlides: document.getElementById("wbSlidesStation"),
+        wbSlideLeftRect: document.getElementById("wbSlideLeftRect"),
+        wbSlideRightRect: document.getElementById("wbSlideRightRect"),
+        wbSlideLeftSmear: document.getElementById("wbSlideLeftSmear"),
+        wbSlideRightSmear: document.getElementById("wbSlideRightSmear"),
+        wbSlideLeftStatus: document.getElementById("wbSlideLeftStatus"),
+        wbSlideRightStatus: document.getElementById("wbSlideRightStatus"),
+        wbScopeTarget: document.getElementById("wbScopeTarget"),
+        draggableOse1: document.getElementById("draggableOse1"),
+        draggableOse1Loop: document.getElementById("draggableOse1Loop"),
+        ose1Caption: document.getElementById("ose1Caption"),
+        draggableOse2: document.getElementById("draggableOse2"),
+        draggableOse2Loop: document.getElementById("draggableOse2Loop"),
+        ose2Caption: document.getElementById("ose2Caption"),
+        draggableSlide: document.getElementById("draggableSlide"),
+        draggableSlideCaption: document.getElementById("draggableSlideCaption"),
+        draggablePipette: document.getElementById("draggablePipette"),
+        pipetteFluidRect: document.getElementById("pipetteFluidRect"),
+        subProgressBar: document.getElementById("labSubProgressBar"),
+        subProgressPct: document.getElementById("labSubProgressPct"),
+        scopeModeLabel: document.getElementById("scopeModeLabel"),
+        scopeRingLeft: document.getElementById("scopeRingLeft"),
+        scopeRingRight: document.getElementById("scopeRingRight"),
+        dropOverlayLeft: document.getElementById("dropOverlayLeft"),
+        dropOverlayRight: document.getElementById("dropOverlayRight"),
+        rinseOverlayLeft: document.getElementById("rinseOverlayLeft"),
+        rinseOverlayRight: document.getElementById("rinseOverlayRight"),
+        zoomTransformLeft: document.getElementById("zoomTransformLeft"),
+        zoomTransformRight: document.getElementById("zoomTransformRight"),
+        cellsSvgLeft: document.getElementById("cellsSvgLeft"),
+        cellsSvgRight: document.getElementById("cellsSvgRight"),
+        structureLabelsLeft: document.getElementById("structureLabelsLeft"),
+        structureLabelsRight: document.getElementById("structureLabelsRight"),
+        statusColorLeft: document.getElementById("statusColorLeft"),
+        statusColorRight: document.getElementById("statusColorRight"),
+        statusDescLeft: document.getElementById("statusDescLeft"),
+        statusDescRight: document.getElementById("statusDescRight"),
+        sequenceList: document.getElementById("procedureSequenceList"),
+        detailStageName: document.getElementById("detailStageName"),
+        detailReagent: document.getElementById("detailReagent"),
+        detailFunction: document.getElementById("detailFunction"),
+        detailExplanation: document.getElementById("detailExplanation"),
+        finalSummary: document.getElementById("finalResultSummary"),
+        colorTableBody: document.getElementById("colorSyncTableBody")
+      };
+
+      function resetSubStates() {
+        progressVal = 0;
+        ose1FlameDone = false;
+        ose2FlameDone = false;
+        pickLeftDone = false;
+        pickRightDone = false;
+        smearLeft = 0;
+        smearRight = 0;
+        flamePassCount = 0;
+        insideFlame = false;
+        droppedLeft = false;
+        droppedRight = false;
+        activePipetteTarget = null;
+        zoomIndex = 0;
+        activeDragTool = null;
+        lastPoint = null;
+      }
+
+      function setSubProgress(val, textOverride) {
+        const clamped = Math.max(0, Math.min(100, Math.round(val)));
+        labDom.subProgressBar.style.width = `${clamped}%`;
+        const label = textOverride || `${clamped}%`;
+        labDom.subProgressPct.textContent = label;
+        labDom.subProgressLabel.textContent = `Progres Tahap: ${label}`;
+      }
+
+      function completeCurrentStep() {
+        if (completedCount === labIndex) {
+          completedCount = labIndex + 1;
+        }
+        if (labIndex < LAB_PROCEDURES.length - 1) {
+          labIndex += 1;
+          resetSubStates();
+        }
+        renderSimulation();
+      }
+
+      function playDropEffect(side, stepObj) {
+        const dropEl = side === "left" ? labDom.dropOverlayLeft : labDom.dropOverlayRight;
+        const rinseEl = side === "left" ? labDom.rinseOverlayLeft : labDom.rinseOverlayRight;
+
+        dropEl.classList.remove("anim-drop");
+        rinseEl.classList.remove("anim-rinse");
+        dropEl.setAttribute("opacity", "0");
+        rinseEl.setAttribute("opacity", "0");
+        void dropEl.offsetWidth;
+
+        if (stepObj.isWater) {
+          rinseEl.classList.add("anim-rinse");
+        } else {
+          dropEl.setAttribute("fill", stepObj.pipetteColor || "#7E22CE");
+          dropEl.classList.add("anim-drop");
+        }
+      }
+
+      function handleDropOnTarget(side) {
+        const st = LAB_PROCEDURES[labIndex];
+        if (st.mode !== "pipette") return;
+        if (side === "left" && droppedLeft) return;
+        if (side === "right" && droppedRight) return;
+
+        if (side === "left") {
+          droppedLeft = true;
+          labDom.cellsSvgLeft.setAttribute("class", `bacteria-cells ${st.leftClass}`);
+          labDom.statusColorLeft.textContent = st.leftColor;
+          labDom.statusDescLeft.textContent = st.leftDesc;
+          playDropEffect("left", st);
+        } else if (side === "right") {
+          droppedRight = true;
+          labDom.cellsSvgRight.setAttribute("class", `bacteria-cells ${st.rightClass}`);
+          labDom.statusColorRight.textContent = st.rightColor;
+          labDom.statusDescRight.textContent = st.rightDesc;
+          playDropEffect("right", st);
+        }
+
+        const pct = (droppedLeft ? 50 : 0) + (droppedRight ? 50 : 0);
+        setSubProgress(pct, `${pct}%`);
+
+        if (droppedLeft && droppedRight) {
+          setTimeout(() => {
+            if (LAB_PROCEDURES[labIndex].step === st.step) {
+              completeCurrentStep();
+            }
+          }, 550);
+        } else {
+          renderWorkbenchStage();
+        }
+      }
+
+      function renderZoomPanel() {
+        const z = ZOOM_STEPS[zoomIndex];
+        labDom.zoomBadge.textContent = `Perbesaran: ${z.label}`;
+        labDom.zoomHelper.textContent = z.hint;
+
+        const sc = z.scale;
+        labDom.zoomTransformLeft.setAttribute("transform", `translate(130, 87) scale(${sc}) translate(-130, -87)`);
+        labDom.zoomTransformRight.setAttribute("transform", `translate(130, 87) scale(${sc}) translate(-130, -87)`);
+
+        const reached100x = zoomIndex === 3;
+        labDom.structureLabelsLeft.classList.toggle("hidden", !reached100x);
+        labDom.structureLabelsRight.classList.toggle("hidden", !reached100x);
+        labDom.scopeModeLabel.textContent = `Lensa Objektif: ${z.label}`;
+        labDom.scopeRingLeft.setAttribute("stroke", reached100x ? "#7E22CE" : "#0D9488");
+        labDom.scopeRingLeft.setAttribute("stroke-dasharray", "none");
+        labDom.scopeRingRight.setAttribute("stroke", reached100x ? "#E11D48" : "#0D9488");
+        labDom.scopeRingRight.setAttribute("stroke-dasharray", "none");
+
+        document.querySelectorAll(".zoom-btn").forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-zoom"));
+          btn.className = "zoom-btn py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold border transition ";
+          if (idx < zoomIndex) {
+            btn.className += "bg-teal-700 border-teal-500 text-white";
+            btn.disabled = false;
+          } else if (idx === zoomIndex) {
+            btn.className += "bg-[#0D9488] border-white text-white ring-2 ring-teal-300";
+            btn.disabled = false;
+          } else if (idx === zoomIndex + 1) {
+            btn.className += "bg-slate-800 border-teal-400 text-teal-200 hover:bg-slate-700 pulse-active cursor-pointer";
+            btn.disabled = false;
+          } else {
+            btn.className += "bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed";
+            btn.disabled = true;
+          }
+        });
+
+        const zPct = Math.round(((zoomIndex + 1) / ZOOM_STEPS.length) * 100);
+        setSubProgress(zPct, `${z.label} (${zPct}%)`);
+
+        if (reached100x && completedCount < LAB_PROCEDURES.length) {
+          completedCount = LAB_PROCEDURES.length;
+          labDom.progressBar.style.width = "100%";
+          labDom.finalSummary.classList.remove("hidden");
+          renderSequenceSidebar();
+        }
+      }
+
+      document.querySelectorAll(".zoom-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clicked = Number(btn.getAttribute("data-zoom"));
+          if (clicked <= zoomIndex + 1) {
+            zoomIndex = clicked;
+            renderZoomPanel();
+          }
+        });
+      });
+
+      function renderWorkbenchStage() {
+        const st = LAB_PROCEDURES[labIndex];
+
+        labDom.wbFlame.classList.add("hidden");
+        labDom.wbTubes.classList.add("hidden");
+        labDom.wbSink.classList.add("hidden");
+        labDom.wbSlides.classList.add("hidden");
+        labDom.wbScopeTarget.classList.add("hidden");
+        labDom.draggableOse1.classList.add("hidden");
+        labDom.draggableOse2.classList.add("hidden");
+        labDom.draggableSlide.classList.add("hidden");
+        labDom.draggablePipette.classList.add("hidden");
+        labDom.pipettePanel.classList.add("hidden");
+        labDom.pipettePanel.classList.remove("flex");
+        labDom.zoomPanel.classList.add("hidden");
+        labDom.workbenchContainer.classList.remove("hidden");
+
+        labDom.wbSlideLeftRect.setAttribute("stroke", "#94A3B8");
+        labDom.wbSlideRightRect.setAttribute("stroke", "#94A3B8");
+
+        if (st.mode === "flame_ose") {
+          labDom.wbFlame.classList.remove("hidden");
+          labDom.draggableOse1.classList.remove("hidden");
+          labDom.draggableOse2.classList.remove("hidden");
+          labDom.draggableOse1.setAttribute("transform", "translate(105, 86)");
+          labDom.draggableOse2.setAttribute("transform", "translate(105, 148)");
+          labDom.draggableOse1Loop.setAttribute("stroke", "#E9D5FF");
+          labDom.draggableOse2Loop.setAttribute("stroke", "#FECDD3");
+          labDom.ose1Caption.textContent = "Ose 1 (S. aureus)";
+          labDom.ose2Caption.textContent = "Ose 2 (E. coli)";
+          setSubProgress(0);
+        } else if (st.mode === "pick_bacteria") {
+          labDom.wbTubes.classList.remove("hidden");
+          labDom.draggableOse1.classList.remove("hidden");
+          labDom.draggableOse2.classList.remove("hidden");
+          labDom.draggableOse1.setAttribute("transform", "translate(105, 86)");
+          labDom.draggableOse2.setAttribute("transform", "translate(105, 148)");
+          labDom.draggableOse1Loop.setAttribute("stroke", "#C084FC");
+          labDom.draggableOse2Loop.setAttribute("stroke", "#FDA4AF");
+          labDom.ose1Caption.textContent = "Ose 1 → S. aureus";
+          labDom.ose2Caption.textContent = "Ose 2 → E. coli";
+          labDom.tubeBadgeLeft.textContent = "Geser Ose 1 (50%)";
+          labDom.tubeBadgeRight.textContent = "Geser Ose 2 (50%)";
+          setSubProgress(0);
+        } else if (st.mode === "smear_slides") {
+          labDom.wbSlides.classList.remove("hidden");
+          labDom.draggableOse1.classList.remove("hidden");
+          labDom.draggableOse2.classList.remove("hidden");
+          labDom.draggableOse1.setAttribute("transform", "translate(119, 44)");
+          labDom.draggableOse2.setAttribute("transform", "translate(333, 44)");
+          labDom.draggableOse1Loop.setAttribute("stroke", "#7E22CE");
+          labDom.draggableOse2Loop.setAttribute("stroke", "#F43F5E");
+          labDom.ose1Caption.textContent = "Ose 1 (Apus Kiri)";
+          labDom.ose2Caption.textContent = "Ose 2 (Apus Kanan)";
+
+          labDom.wbSlideLeftStatus.textContent = "0% / 50%";
+          labDom.wbSlideRightStatus.textContent = "0% / 50%";
+          labDom.wbSlideLeftSmear.setAttribute("opacity", "0.15");
+          labDom.wbSlideRightSmear.setAttribute("opacity", "0.15");
+          setSubProgress(0);
+        } else if (st.mode === "fix_slide") {
+          labDom.wbFlame.classList.remove("hidden");
+          labDom.draggableSlide.classList.remove("hidden");
+          labDom.draggableSlide.setAttribute("transform", "translate(115, 86)");
+          labDom.draggableSlideCaption.textContent = "Fiksasi (Geser 3x)";
+          setSubProgress((flamePassCount / 3) * 100, `${flamePassCount} / 3 kali`);
+        } else if (st.mode === "pipette") {
+          labDom.wbSlides.classList.remove("hidden");
+          labDom.draggablePipette.classList.remove("hidden");
+          labDom.pipettePanel.classList.remove("hidden");
+          labDom.pipettePanel.classList.add("flex");
+
+          labDom.pipetteFluidRect.setAttribute("fill", st.pipetteColor || "#7E22CE");
+          labDom.draggablePipette.setAttribute("transform", "translate(480, 96)");
+
+          labDom.wbSlideLeftStatus.textContent = droppedLeft ? "Sudah Ditetesi (50%) ✓" : "Belum Ditetesi (0%)";
+          labDom.wbSlideRightStatus.textContent = droppedRight ? "Sudah Ditetesi (50%) ✓" : "Belum Ditetesi (0%)";
+          labDom.wbSlideLeftRect.setAttribute("stroke", droppedLeft ? "#0D9488" : "#94A3B8");
+          labDom.wbSlideRightRect.setAttribute("stroke", droppedRight ? "#0D9488" : "#94A3B8");
+
+          activePipetteTarget = null;
+          labDom.btnDrop.disabled = true;
+          labDom.pipetteStatus.innerHTML =
+            "Geser pipet ke atas kaca benda kiri (<em>S. aureus</em>) atau kanan (<em>E. coli</em>), lalu klik <strong>Teteskan Cairan</strong>.";
+
+          const pct = (droppedLeft ? 50 : 0) + (droppedRight ? 50 : 0);
+          setSubProgress(pct);
+        } else if (st.mode === "discard_slide") {
+          labDom.wbSlides.classList.remove("hidden");
+          labDom.draggableSlide.classList.remove("hidden");
+          labDom.draggableSlide.setAttribute("transform", "translate(115, 132)");
+          labDom.draggableSlideCaption.textContent = "Geser Buang Cat";
+          labDom.wbSlideLeftStatus.textContent = "Buang Sisa Cat";
+          labDom.wbSlideRightStatus.textContent = "Buang Sisa Cat";
+          setSubProgress(progressVal);
+        } else if (st.mode === "rinse_tap") {
+          labDom.wbSink.classList.remove("hidden");
+          labDom.draggableSlide.classList.remove("hidden");
+          labDom.draggableSlide.setAttribute("transform", "translate(115, 128)");
+          labDom.draggableSlideCaption.textContent = "Geser ke Keran";
+          setSubProgress(progressVal);
+        } else if (st.mode === "dry_warm") {
+          labDom.wbFlame.classList.remove("hidden");
+          labDom.draggableSlide.classList.remove("hidden");
+          labDom.draggableSlide.setAttribute("transform", "translate(115, 78)");
+          labDom.draggableSlideCaption.textContent = "Keringkan (Hindari Api)";
+          setSubProgress(progressVal);
+        } else if (st.mode === "move_to_scope") {
+          labDom.wbSlides.classList.remove("hidden");
+          labDom.wbScopeTarget.classList.remove("hidden");
+          labDom.draggableSlide.classList.remove("hidden");
+          labDom.draggableSlide.setAttribute("transform", "translate(150, 132)");
+          labDom.draggableSlideCaption.textContent = "Geser ke Mikroskop →";
+          setSubProgress(0, "Geser ke Mikroskop");
+        } else if (st.mode === "zoom_scope") {
+          labDom.workbenchContainer.classList.add("hidden");
+          labDom.zoomPanel.classList.remove("hidden");
+          renderZoomPanel();
+        }
+      }
+
+      function renderSequenceSidebar() {
+        labDom.sequenceList.innerHTML = LAB_PROCEDURES.map((st, idx) => {
+          const done = idx < completedCount;
+          const current = idx === labIndex;
+
+          let cardCls = "border-slate-200 bg-slate-50 text-slate-400 opacity-65";
+          let badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">No. ${st.step}</span>`;
+
+          if (done) {
+            cardCls = "border-teal-200 bg-[#F0FDFA] text-[#0F2537]";
+            badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0D9488] text-white">Selesai ✓</span>`;
+          } else if (current) {
+            cardCls = "border-[#0D9488] bg-white text-[#0F2537] ring-2 ring-[#0D9488]/30 pulse-active";
+            badge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F2537] text-white">${st.pill}</span>`;
+          }
+
+          return `
+            <div class="p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${cardCls}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                  done ? "bg-[#0D9488] text-white" : current ? "bg-[#0F2537] text-white" : "bg-slate-200 text-slate-600"
+                }">
+                  ${st.step}
+                </span>
+                <span class="text-xs font-semibold truncate">${st.rackLabel}</span>
+              </div>
+              <div class="shrink-0">${badge}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderColorTable(key) {
+        labDom.colorTableBody.innerHTML = COLOR_TABLE_SPEC.map((row) => {
+          const active = row.key === key;
+          const cls = active ? "bg-[#F0FDFA] font-bold text-[#0F2537]" : "text-slate-700 hover:bg-slate-50";
+          const marker = active
+            ? ' <span class="ml-1.5 inline-block px-2 py-0.5 text-[10px] rounded bg-[#0D9488] text-white">Tahap Aktif</span>'
+            : "";
+          return `
+            <tr class="${cls}">
+              <td class="p-3 border-b border-slate-200">${row.stage}${marker}</td>
+              <td class="p-3 border-b border-slate-200">${row.saureus}</td>
+              <td class="p-3 border-b border-slate-200">${row.ecoli}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderSimulation() {
+        const st = LAB_PROCEDURES[labIndex];
+        const totalPct = Math.round((completedCount / LAB_PROCEDURES.length) * 100);
+
+        labDom.stepBadge.textContent = `Tahap ${st.step} dari ${LAB_PROCEDURES.length}`;
+        labDom.stepTitle.textContent = st.stageName;
+        labDom.progressBar.style.width = `${totalPct}%`;
+        labDom.actionPill.textContent = `Langkah ${st.step} • ${st.pill}`;
+        labDom.instructionText.textContent = st.instruction;
+
+        if (st.infoBanner) {
+          labDom.infoBanner.classList.remove("hidden");
+          labDom.infoBannerTitle.textContent = st.infoBanner.title;
+          labDom.infoBannerText.textContent = st.infoBanner.text;
+        } else {
+          labDom.infoBanner.classList.add("hidden");
+        }
+
+        labDom.criticalWarning.classList.toggle("hidden", !st.isCritical);
+
+        if (st.mode !== "pipette") {
+          labDom.cellsSvgLeft.setAttribute("class", `bacteria-cells ${st.leftClass}`);
+          labDom.cellsSvgRight.setAttribute("class", `bacteria-cells ${st.rightClass}`);
+          labDom.statusColorLeft.textContent = st.leftColor;
+          labDom.statusColorRight.textContent = st.rightColor;
+          labDom.statusDescLeft.textContent = st.leftDesc;
+          labDom.statusDescRight.textContent = st.rightDesc;
+        } else {
+          const prev = LAB_PROCEDURES[Math.max(0, labIndex - 1)];
+          if (!droppedLeft) {
+            labDom.cellsSvgLeft.setAttribute("class", `bacteria-cells ${prev.leftClass}`);
+            labDom.statusColorLeft.textContent = prev.leftColor;
+            labDom.statusDescLeft.textContent = "Geser pipet ke kaca benda kiri lalu klik 'Teteskan Cairan'.";
+          }
+          if (!droppedRight) {
+            labDom.cellsSvgRight.setAttribute("class", `bacteria-cells ${prev.rightClass}`);
+            labDom.statusColorRight.textContent = prev.rightColor;
+            labDom.statusDescRight.textContent = "Geser pipet ke kaca benda kanan lalu klik 'Teteskan Cairan'.";
+          }
+        }
+
+        if (st.step < 16) {
+          labDom.zoomTransformLeft.setAttribute("transform", "translate(130, 87) scale(0.55) translate(-130, -87)");
+          labDom.zoomTransformRight.setAttribute("transform", "translate(130, 87) scale(0.55) translate(-130, -87)");
+          labDom.structureLabelsLeft.classList.add("hidden");
+          labDom.structureLabelsRight.classList.add("hidden");
+          labDom.scopeModeLabel.textContent = "Tampilan Preparat";
+          labDom.scopeRingLeft.setAttribute("stroke", "#94A3B8");
+          labDom.scopeRingLeft.setAttribute("stroke-dasharray", "4 3");
+          labDom.scopeRingRight.setAttribute("stroke", "#94A3B8");
+          labDom.scopeRingRight.setAttribute("stroke-dasharray", "4 3");
+        }
+
+        labDom.detailStageName.textContent = st.stageName;
+        labDom.detailReagent.textContent = st.reagent;
+        labDom.detailFunction.textContent = st.reagentFn;
+        labDom.detailExplanation.textContent = st.explanation;
+
+        labDom.finalSummary.classList.toggle("hidden", !(st.step === 17 && zoomIndex === 3));
+        labDom.btnPrev.disabled = labIndex === 0;
+        labDom.btnNext.disabled = labIndex === LAB_PROCEDURES.length - 1;
+
+        renderWorkbenchStage();
+        renderSequenceSidebar();
+        renderColorTable(st.tableKey);
+      }
+
+      function getPointerSvgCoords(evt) {
+        const rect = labDom.workbenchCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = ((cx - rect.left) / rect.width) * 540;
+        const y = ((cy - rect.top) / rect.height) * 250;
+        return {
+          x: Math.max(35, Math.min(505, x)),
+          y: Math.max(35, Math.min(185, y))
+        };
+      }
+
+      function detectDragTool(pt, st) {
+        if (st.mode === "flame_ose" || st.mode === "pick_bacteria" || st.mode === "smear_slides") {
+          const ose1Transform = labDom.draggableOse1.getAttribute("transform") || "translate(105, 86)";
+          const ose2Transform = labDom.draggableOse2.getAttribute("transform") || "translate(105, 148)";
+          const m1 = ose1Transform.match(/translate\(([-\d.]+),\s*([-\d.]+)\)/);
+          const m2 = ose2Transform.match(/translate\(([-\d.]+),\s*([-\d.]+)\)/);
+          const x1 = m1 ? Number(m1[1]) : 105;
+          const y1 = m1 ? Number(m1[2]) : 86;
+          const x2 = m2 ? Number(m2[1]) : 105;
+          const y2 = m2 ? Number(m2[2]) : 148;
+
+          const d1 = Math.hypot(pt.x - x1, pt.y - y1);
+          const d2 = Math.hypot(pt.x - x2, pt.y - y2);
+          return d1 <= d2 ? "ose1" : "ose2";
+        }
+        if (st.mode === "pipette") return "pipette";
+        return "slide";
+      }
+
+      function onWorkbenchDragMove(evt) {
+        if (!activeDragTool) return;
+        const st = LAB_PROCEDURES[labIndex];
+        if (completedCount > labIndex) return;
+
+        evt.preventDefault();
+        const pt = getPointerSvgCoords(evt);
+        const stepDist = lastPoint ? Math.hypot(pt.x - lastPoint.x, pt.y - lastPoint.y) : 0;
+        lastPoint = pt;
+
+        if (st.mode === "flame_ose") {
+          const overFlame = pt.x >= 225 && pt.x <= 315 && pt.y >= 45 && pt.y <= 135;
+          if (activeDragTool === "ose1") {
+            labDom.draggableOse1.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (overFlame && stepDist > 1) {
+              ose1FlameDone = true;
+              labDom.draggableOse1Loop.setAttribute("stroke", "#EF4444");
+            }
+          } else if (activeDragTool === "ose2") {
+            labDom.draggableOse2.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (overFlame && stepDist > 1) {
+              ose2FlameDone = true;
+              labDom.draggableOse2Loop.setAttribute("stroke", "#EF4444");
+            }
+          }
+          const pct = (ose1FlameDone ? 50 : 0) + (ose2FlameDone ? 50 : 0);
+          setSubProgress(pct);
+          if (ose1FlameDone && ose2FlameDone) {
+            activeDragTool = null;
+            completeCurrentStep();
+          }
+        } else if (st.mode === "pick_bacteria") {
+          if (activeDragTool === "ose1") {
+            labDom.draggableOse1.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (pt.x >= 204 && pt.x <= 254 && pt.y >= 66 && pt.y <= 172) {
+              pickLeftDone = true;
+              labDom.tubeBadgeLeft.textContent = "Ose 1 Terambil ✓";
+              labDom.draggableOse1Loop.setAttribute("fill", "#7E22CE");
+            }
+          } else if (activeDragTool === "ose2") {
+            labDom.draggableOse2.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (pt.x >= 286 && pt.x <= 336 && pt.y >= 66 && pt.y <= 172) {
+              pickRightDone = true;
+              labDom.tubeBadgeRight.textContent = "Ose 2 Terambil ✓";
+              labDom.draggableOse2Loop.setAttribute("fill", "#F43F5E");
+            }
+          }
+
+          const pct = (pickLeftDone ? 50 : 0) + (pickRightDone ? 50 : 0);
+          setSubProgress(pct);
+
+          if (pickLeftDone && pickRightDone) {
+            activeDragTool = null;
+            completeCurrentStep();
+          }
+        } else if (st.mode === "smear_slides") {
+          if (activeDragTool === "ose1") {
+            labDom.draggableOse1.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (pt.x >= 28 && pt.x <= 212 && pt.y >= 85 && pt.y <= 182 && stepDist > 1 && smearLeft < 50) {
+              smearLeft = Math.min(50, smearLeft + stepDist * 0.28);
+            }
+          } else if (activeDragTool === "ose2") {
+            labDom.draggableOse2.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+            if (pt.x >= 240 && pt.x <= 426 && pt.y >= 85 && pt.y <= 182 && stepDist > 1 && smearRight < 50) {
+              smearRight = Math.min(50, smearRight + stepDist * 0.28);
+            }
+          }
+
+          const lDone = smearLeft >= 50;
+          const rDone = smearRight >= 50;
+          labDom.wbSlideLeftStatus.textContent = lDone ? "Selesai (50% / 50%) ✓" : `${Math.round(smearLeft)}% / 50%`;
+          labDom.wbSlideRightStatus.textContent = rDone ? "Selesai (50% / 50%) ✓" : `${Math.round(smearRight)}% / 50%`;
+          labDom.wbSlideLeftRect.setAttribute("stroke", lDone ? "#0D9488" : "#C084FC");
+          labDom.wbSlideRightRect.setAttribute("stroke", rDone ? "#0D9488" : "#FDA4AF");
+          labDom.wbSlideLeftSmear.setAttribute("opacity", (0.15 + (smearLeft / 50) * 0.52).toFixed(2));
+          labDom.wbSlideRightSmear.setAttribute("opacity", (0.15 + (smearRight / 50) * 0.52).toFixed(2));
+          setSubProgress(smearLeft + smearRight);
+
+          if (lDone && rDone) {
+            activeDragTool = null;
+            completeCurrentStep();
+          }
+        } else if (st.mode === "fix_slide") {
+          labDom.draggableSlide.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          const overFlame = pt.x >= 235 && pt.x <= 305 && pt.y >= 45 && pt.y <= 130;
+          if (overFlame && !insideFlame) {
+            flamePassCount = Math.min(3, flamePassCount + 1);
+            setSubProgress((flamePassCount / 3) * 100, `${flamePassCount} / 3 kali`);
+            if (flamePassCount >= 3) {
+              activeDragTool = null;
+              lastPoint = null;
+              completeCurrentStep();
+            }
+          }
+          insideFlame = overFlame;
+        } else if (st.mode === "pipette") {
+          labDom.draggablePipette.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          const tipY = pt.y + 24;
+          const overLeft = pt.x >= 30 && pt.x <= 212 && tipY >= 80 && tipY <= 185;
+          const overRight = pt.x >= 242 && pt.x <= 424 && tipY >= 80 && tipY <= 185;
+
+          if (overLeft && !droppedLeft) {
+            activePipetteTarget = "left";
+            labDom.wbSlideLeftRect.setAttribute("stroke", "#FACC15");
+            labDom.btnDrop.disabled = false;
+            labDom.pipetteStatus.innerHTML =
+              "Pipet di atas <strong>Kaca Benda Kiri (<em>S. aureus</em>)</strong>. Klik <strong>Teteskan Cairan</strong>!";
+          } else if (overRight && !droppedRight) {
+            activePipetteTarget = "right";
+            labDom.wbSlideRightRect.setAttribute("stroke", "#FACC15");
+            labDom.btnDrop.disabled = false;
+            labDom.pipetteStatus.innerHTML =
+              "Pipet di atas <strong>Kaca Benda Kanan (<em>E. coli</em>)</strong>. Klik <strong>Teteskan Cairan</strong>!";
+          } else {
+            activePipetteTarget = null;
+            labDom.wbSlideLeftRect.setAttribute("stroke", droppedLeft ? "#0D9488" : "#94A3B8");
+            labDom.wbSlideRightRect.setAttribute("stroke", droppedRight ? "#0D9488" : "#94A3B8");
+            labDom.btnDrop.disabled = true;
+            labDom.pipetteStatus.innerHTML =
+              "Geser pipet ke kaca benda yang belum ditetesi, lalu klik <strong>Teteskan Cairan</strong>.";
+          }
+        } else if (st.mode === "discard_slide") {
+          labDom.draggableSlide.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          if (stepDist > 1) {
+            progressVal = Math.min(100, progressVal + stepDist * 0.35);
+            setSubProgress(progressVal);
+            if (progressVal >= 100) {
+              activeDragTool = null;
+              lastPoint = null;
+              completeCurrentStep();
+            }
+          }
+        } else if (st.mode === "rinse_tap") {
+          labDom.draggableSlide.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          const overSink = pt.x >= 225 && pt.x <= 315 && pt.y >= 65 && pt.y <= 180;
+          if (overSink && stepDist > 0.5) {
+            progressVal = Math.min(100, progressVal + stepDist * 0.45);
+            setSubProgress(progressVal);
+            if (progressVal >= 100) {
+              activeDragTool = null;
+              lastPoint = null;
+              completeCurrentStep();
+            }
+          }
+        } else if (st.mode === "dry_warm") {
+          // Batas aman di atas nyala api bunsen (y <= 92 agar tidak menyentuh inti api)
+          const safeY = Math.min(pt.y, 92);
+          labDom.draggableSlide.setAttribute("transform", `translate(${pt.x}, ${safeY})`);
+          const inWarmZone = pt.x >= 215 && pt.x <= 325 && safeY >= 40 && safeY <= 92;
+          if (inWarmZone && stepDist > 1) {
+            progressVal = Math.min(100, progressVal + stepDist * 0.4);
+            setSubProgress(progressVal);
+            if (progressVal >= 100) {
+              activeDragTool = null;
+              lastPoint = null;
+              completeCurrentStep();
+            }
+          }
+        } else if (st.mode === "move_to_scope") {
+          labDom.draggableSlide.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          const reachedScope = pt.x >= 355 && pt.x <= 505 && pt.y >= 45 && pt.y <= 185;
+          if (reachedScope) {
+            activeDragTool = null;
+            lastPoint = null;
+            completeCurrentStep();
+          }
+        }
+      }
+
+      labDom.btnDrop.addEventListener("click", () => {
+        if (activePipetteTarget) {
+          handleDropOnTarget(activePipetteTarget);
+        }
+      });
+
+      labDom.workbenchCanvas.addEventListener("pointerdown", (e) => {
+        hasStartedLab = true;
+        const pt = getPointerSvgCoords(e);
+        activeDragTool = detectDragTool(pt, LAB_PROCEDURES[labIndex]);
+        lastPoint = pt;
+        onWorkbenchDragMove(e);
+      });
+      window.addEventListener("pointermove", onWorkbenchDragMove, { passive: false });
+      window.addEventListener("pointerup", () => {
+        activeDragTool = null;
+        lastPoint = null;
+      });
+
+      labDom.btnStart.addEventListener("click", () => {
+        if (!hasStartedLab) {
+          hasStartedLab = true;
+          labIndex = 0;
+          completedCount = 0;
+          resetSubStates();
+          renderSimulation();
+        } else if (labIndex < LAB_PROCEDURES.length - 1 && completedCount > labIndex) {
+          labIndex += 1;
+          resetSubStates();
+          renderSimulation();
+        }
+      });
+
+      labDom.btnPrev.addEventListener("click", () => {
+        if (labIndex > 0) {
+          hasStartedLab = true;
+          labIndex -= 1;
+          if (completedCount > labIndex) completedCount = labIndex;
+          resetSubStates();
+          renderSimulation();
+        }
+      });
+
+      labDom.btnNext.addEventListener("click", () => {
+        if (labIndex < LAB_PROCEDURES.length - 1) {
+          hasStartedLab = true;
+          if (completedCount <= labIndex) completedCount = labIndex + 1;
+          labIndex += 1;
+          resetSubStates();
+          renderSimulation();
+        }
+      });
+
+      labDom.btnReset.addEventListener("click", () => {
+        hasStartedLab = false;
+        labIndex = 0;
+        completedCount = 0;
+        resetSubStates();
+        renderSimulation();
+      });
+
+      renderSimulation();
+
+      /* =====================================================================
+         3. KUIS PILIHAN GANDA (10 SOAL + PEMBAHASAN)
+         ===================================================================== */
+      const QUIZ_QUESTIONS = [
+        {
+          id: "q1",
+          question: "1. Bagaimana ciri bentuk, susunan sel, dan warna Staphylococcus aureus setelah pewarnaan Gram?",
+          options: [
+            "Sel batang (basil) berwarna merah muda yang tersusun berderet",
+            "Sel bulat (kokus) berwarna ungu yang tersusun bergerombol menyerupai buah anggur",
+            "Sel bulat (kokus) berwarna merah muda yang selalu tunggal",
+            "Sel spiral berwarna ungu dengan membran luar berlapis LPS"
+          ],
+          correct: 1,
+          explanation:
+            "Staphylococcus aureus adalah bakteri Gram positif berbentuk bulat (kokus) berwarna ungu dan tersusun bergerombol menyerupai buah anggur."
+        },
+        {
+          id: "q2",
+          question: "2. Mengapa Escherichia coli tampak berwarna merah muda pada akhir pewarnaan Gram?",
+          options: [
+            "Karena sejak awal sudah berwarna merah muda sebelum diberi kristal violet",
+            "Karena memiliki peptidoglikan paling tebal sehingga menolak kristal violet",
+            "Karena kehilangan kompleks kristal violet-iodin saat dekolorisasi lalu menyerap safranin",
+            "Karena safranin melunturkan warna ungu pada semua jenis bakteri"
+          ],
+          correct: 2,
+          explanation:
+            "Saat dekolorisasi dengan alkohol 95%, E. coli kehilangan kompleks kristal violet-iodin sehingga menjadi tidak berwarna, lalu menyerap pewarna lawan safranin (Gram D) menjadi merah muda."
+        },
+        {
+          id: "q3",
+          question: "3. Apa fungsi larutan Gram B (iodin) pada prosedur pewarnaan Gram?",
+          options: [
+            "Sebagai mordan yang membantu membentuk kompleks kristal violet-iodin",
+            "Sebagai dekolorisator untuk melarutkan dinding sel Gram positif",
+            "Sebagai pewarna lawan berwarna merah muda",
+            "Untuk mengeringkan kaca benda di atas bunsen"
+          ],
+          correct: 0,
+          explanation:
+            "Larutan Gram B berisi iodin berfungsi sebagai mordan yang membantu membentuk kompleks kristal violet-iodin agar lebih sukar keluar dari sel."
+        },
+        {
+          id: "q4",
+          question: "4. Tahap manakah yang menjadi tahap pembeda utama antara bakteri Gram positif dan Gram negatif?",
+          options: [
+            "Fiksasi preparat di atas bunsen",
+            "Pemberian kristal violet (larutan Gram A)",
+            "Dekolorisasi menggunakan alkohol 95% (larutan Gram C)",
+            "Penetesan minyak imersi sebelum mikroskop"
+          ],
+          correct: 2,
+          explanation:
+            "Dekolorisasi dengan alkohol 95% (larutan Gram C) adalah tahap pembeda utama: S. aureus mempertahankan warna ungu, sedangkan E. coli kehilangan warna ungu."
+        },
+        {
+          id: "q5",
+          question: "5. Mengapa larutan Gram A (kristal violet) setelah digenangi 2–5 menit dibuang tanpa dibilas air terlebih dahulu?",
+          options: [
+            "Agar zat warna primer kristal violet tidak tercuci sebelum diikat mordan iodin (Gram B)",
+            "Karena kristal violet tidak larut dalam air sama sekali",
+            "Agar warna ungu berubah menjadi merah muda",
+            "Untuk mematikan sel bakteri pada kaca benda"
+          ],
+          correct: 0,
+          explanation:
+            "Sisa cat larutan Gram A dibuang tanpa dibilas air agar zat warna primer tetap siap berikatan dengan iodin membentuk kompleks kristal violet-iodin."
+        },
+        {
+          id: "q6",
+          question: "6. Apa perbedaan utama struktur dinding sel dan membran sel antara Staphylococcus aureus dan Escherichia coli?",
+          options: [
+            "S. aureus memiliki membran luar ber-LPS, sedangkan E. coli tidak memiliki membran luar",
+            "S. aureus memiliki lapisan peptidoglikan tebal tanpa membran luar, sedangkan E. coli memiliki peptidoglikan tipis dan membran luar ber-LPS",
+            "Keduanya memiliki ketebalan peptidoglikan dan membran luar yang identik",
+            "E. coli tidak memiliki membran plasma di bagian dalamnya"
+          ],
+          correct: 1,
+          explanation:
+            "Staphylococcus aureus (Gram positif) memiliki lapisan peptidoglikan tebal tanpa membran luar, sedangkan Escherichia coli (Gram negatif) memiliki peptidoglikan tipis dan membran luar yang mengandung lipopolisakarida (LPS)."
+        },
+        {
+          id: "q7",
+          question: "7. Apa yang terjadi pada bakteri Gram negatif (Escherichia coli) saat terkena alkohol 95% pada tahap dekolorisasi?",
+          options: [
+            "Dinding selnya menebal dan mengunci warna ungu semakin kuat",
+            "Membran luar kaya lipid terganggu sehingga kompleks kristal violet-iodin keluar melalui peptidoglikan tipis dan sel menjadi tidak berwarna",
+            "Sel langsung berubah menjadi merah muda sebelum safranin diteteskan",
+            "Bentuk selnya berubah dari batang menjadi bulat"
+          ],
+          correct: 1,
+          explanation:
+            "Alkohol 95% mengganggu membran luar kaya lipid pada E. coli sehingga kompleks kristal violet-iodin keluar melalui lapisan peptidoglikan yang tipis dan sel menjadi tidak berwarna."
+        },
+        {
+          id: "q8",
+          question: "8. Apa risiko jika proses dekolorisasi dilakukan terlalu lama atau berlebihan?",
+          options: [
+            "Bakteri Gram positif dapat kehilangan kompleks kristal violet-iodin sehingga tampak keliru sebagai Gram negatif",
+            "Larutan safranin tidak dapat menempel pada sel bakteri",
+            "Kaca benda akan pecah saat dibilas air mengalir",
+            "Bakteri Gram negatif akan menjadi berwarna ungu permanen"
+          ],
+          correct: 0,
+          explanation:
+            "Dekolorisasi berlebihan dapat melunturkan kompleks kristal violet-iodin dari bakteri Gram positif sehingga hasilnya tampak keliru."
+        },
+        {
+          id: "q9",
+          question: "9. Mengapa pada tahap pengeringan preparat setelah pembilasan safranin, kaca benda dilewatkan di atas bunsen namun tidak sampai menyentuh apinya?",
+          options: [
+            "Agar air menguap perlahan tanpa membakar atau merusak apusan sel maupun zat warna",
+            "Supaya warna ungu berubah menjadi biru kehijauan",
+            "Karena safranin hanya aktif jika dibakar langsung di api",
+            "Untuk mensterilkan lensa objektif mikroskop"
+          ],
+          correct: 0,
+          explanation:
+            "Mengeringkan preparat di zona hangat di atas bunsen tanpa menyentuh api mengeringkan sisa air secara aman tanpa merusak apusan sel dan pewarnaan."
+        },
+        {
+          id: "q10",
+          question: "10. Mengapa minyak imersi digunakan sebelum mengamati preparat pada perbesaran lensa objektif 100x?",
+          options: [
+            "Untuk membiaskan cahaya secara optimal sehingga gambar pada perbesaran tinggi tetap tajam dan jelas",
+            "Untuk melarutkan warna merah muda pada Escherichia coli",
+            "Untuk menggantikan fungsi larutan Gram B (iodin)",
+            "Untuk mengubah susunan sel Staphylococcus aureus menjadi berderet"
+          ],
+          correct: 0,
+          explanation:
+            "Minyak imersi mengurangi pembiasan cahaya yang hilang di celah udara antara kaca benda dan lensa objektif 100x sehingga struktur sel tampak jelas."
+        }
+      ];
+
+      const quizListContainer = document.getElementById("quizListContainer");
+      const btnCheckQuiz = document.getElementById("btnCheckQuiz");
+      const btnRetryQuiz = document.getElementById("btnRetryQuiz");
+      const quizSummaryBox = document.getElementById("quizSummaryBox");
+
+      function renderQuizList() {
+        quizListContainer.innerHTML = QUIZ_QUESTIONS.map((q) => {
+          const opts = q.options
+            .map(
+              (opt, idx) => `
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm text-slate-700 transition">
+                <input type="radio" name="${q.id}" value="${idx}" class="mt-0.5 accent-[#0D9488]" />
+                <span>${opt}</span>
+              </label>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="pb-5 border-b border-slate-200 last:border-b-0 last:pb-0">
+              <p class="font-bold text-[#0F2537] text-sm sm:text-base mb-3">${q.question}</p>
+              <div class="space-y-2">${opts}</div>
+              <div id="quiz-exp-${q.id}" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border-l-4 border-[#0D9488] text-xs sm:text-sm text-slate-700"></div>
+            </div>
+          `;
+        }).join("");
+
+        quizSummaryBox.classList.add("hidden");
+        quizSummaryBox.textContent = "";
+      }
+
+      btnCheckQuiz.addEventListener("click", () => {
+        let correctCount = 0;
+        let blankCount = 0;
+
+        QUIZ_QUESTIONS.forEach((q) => {
+          const picked = quizListContainer.querySelector(`input[name="${q.id}"]:checked`);
+          const expNode = document.getElementById(`quiz-exp-${q.id}`);
+          expNode.classList.remove("hidden");
+
+          if (!picked) {
+            blankCount += 1;
+            expNode.innerHTML = `<span class="font-bold text-amber-800">Belum dijawab.</span> ${q.explanation}`;
+            return;
+          }
+
+          if (Number(picked.value) === q.correct) {
+            correctCount += 1;
+            expNode.innerHTML = `<span class="font-bold text-[#0F766E]">Benar!</span> ${q.explanation}`;
+          } else {
+            expNode.innerHTML = `<span class="font-bold text-[#E11D48]">Kurang tepat.</span> ${q.explanation}`;
+          }
+        });
+
+        quizSummaryBox.classList.remove("hidden");
+        const suffix = blankCount > 0 ? ` (${blankCount} soal belum dijawab)` : "";
+        quizSummaryBox.textContent = `Skor Anda: ${correctCount} dari ${QUIZ_QUESTIONS.length} soal${suffix}.`;
+      });
+
+      btnRetryQuiz.addEventListener("click", renderQuizList);
+      renderQuizList();
+
+      /* =====================================================================
+         4. REFLEKSI PEMBELAJARAN (LOCALSTORAGE)
+         ===================================================================== */
+      const STORAGE_REFLECTION_KEY = "bacteria_learning_refleksi_v4";
+      const reflForm = document.getElementById("reflectionForm");
+      const reflAnswer1 = document.getElementById("reflAnswer1");
+      const reflAnswer2 = document.getElementById("reflAnswer2");
+      const reflectionSavedMsg = document.getElementById("reflectionSavedMsg");
+
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_REFLECTION_KEY) || "null");
+        if (stored) {
+          if (reflAnswer1 && stored.a1) reflAnswer1.value = stored.a1;
+          if (reflAnswer2 && stored.a2) reflAnswer2.value = stored.a2;
+        }
+      } catch (_) {}
+
+      reflForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        try {
+          localStorage.setItem(
+            STORAGE_REFLECTION_KEY,
+            JSON.stringify({
+              a1: reflAnswer1 ? reflAnswer1.value : "",
+              a2: reflAnswer2 ? reflAnswer2.value : ""
+            })
+          );
+          reflectionSavedMsg.textContent = "Refleksi tersimpan di peramban.";
+        } catch (_) {
+          reflectionSavedMsg.textContent = "Refleksi siap dibaca pada sesi ini.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
